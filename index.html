@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="predict.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -26,9 +27,18 @@
     html, body {
       height: 100%;
       font-family: 'Inter', sans-serif;
-      background: var(--bg) url('bg.png') center center / cover no-repeat fixed;
       color: var(--white);
       overflow-x: hidden;
+    }
+    /* Static image stays as fallback; the animated canvas (bg.js) draws over it. */
+    html { background: var(--bg) url('bg.png') center center / cover no-repeat fixed; }
+    body { background: transparent; }
+    #bgCanvas {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      display: block;
     }
 
     /* ── Hamburger + Side Menu ── */
@@ -307,6 +317,26 @@
       display: flex; flex-direction: column; gap: 1rem;
     }
 
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px; gap: 4px;
+    }
+    .mode-btn {
+      background: none; border: none; border-radius: 10px;
+      color: var(--muted);
+      padding: 0.55rem; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .mode-btn:hover { color: var(--white); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      color: #fff;
+    }
+    .mode-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
     .letter-display {
       background: var(--card);
       border: 1px solid var(--border);
@@ -366,6 +396,24 @@
       color: var(--white);
       word-break: break-word;
     }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; min-height: 38px; }
+    .suggestions:empty::before {
+      content: 'Word suggestions appear here'; color: var(--muted);
+      font-size: 0.8rem; font-style: italic; align-self: center;
+    }
+    .suggest-chip {
+      flex: 1 1 auto;
+      background: rgba(0,212,200,0.08);
+      border: 1px solid rgba(0,212,200,0.35);
+      border-radius: 10px;
+      color: var(--white);
+      padding: 0.5rem 0.8rem;
+      font-size: 0.9rem; font-weight: 600; letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .suggest-chip:hover { background: rgba(0,212,200,0.2); border-color: var(--teal); }
+
     .sentence-text.empty { color: var(--muted); font-size: 0.88rem; font-weight: 400; font-style: italic; }
 
     .sentence-btns {
@@ -535,6 +583,84 @@
     }
     .modal-cat { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
 
+    /* ── Info button + About panel ── */
+    .info-btn {
+      position: fixed; bottom: 1.2rem; right: 1.2rem;
+      z-index: 1000;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(13,13,31,0.85);
+      border: 1.5px solid rgba(0,212,200,0.55);
+      color: var(--teal);
+      font: italic 700 1.25rem/1 Georgia, 'Times New Roman', serif;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(0,212,200,0.25);
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .info-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--teal);
+      box-shadow: 0 0 26px rgba(0,212,200,0.45);
+    }
+    .info-btn::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%;
+      border: 1px solid rgba(0,212,200,0.35);
+      animation: infoPulse 2.8s ease-out infinite;
+    }
+    @keyframes infoPulse {
+      0%   { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .info-btn::after { animation: none; } }
+
+    .about-modal .modal-box {
+      max-width: 620px;
+      max-height: 85vh;
+      overflow-y: auto;
+      text-align: left;
+      padding: 2rem 1.8rem 1.6rem;
+    }
+    .about-title {
+      font-size: 1.5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--teal), var(--blue), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      padding-right: 2rem;
+    }
+    .about-sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+    .about-award {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      margin-top: 0.9rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 99px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(245,158,11,0.08));
+      border: 1px solid rgba(251,191,36,0.45);
+      color: #fcd34d; font-size: 0.82rem; font-weight: 700;
+    }
+    .about-section { margin-top: 1.4rem; }
+    .about-section h3 {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--teal); margin-bottom: 0.55rem;
+    }
+    .about-section p, .about-section li { font-size: 0.9rem; line-height: 1.65; color: #cbd5e1; }
+    .about-section ol { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .about-section strong { color: var(--white); }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.6rem;
+    }
+    .team-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+    }
+    .team-name { font-size: 0.9rem; font-weight: 700; color: var(--white); }
+    .team-role { font-size: 0.75rem; font-weight: 600; margin-top: 0.15rem; }
+    .role-researcher { color: var(--teal); }
+    .role-designer   { color: #c084fc; }
+    .role-developer  { color: #60a5fa; }
+
     /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -542,11 +668,48 @@
 
     @media (max-width: 768px) {
       .translator-grid { grid-template-columns: 1fr; }
-      .home-cards { grid-template-columns: 1fr; max-width: 320px; }
+
+      #home { padding: 2rem 1rem 1rem; }
+
+      .home-logo { width: 120px; height: 120px; margin-bottom: 1rem; }
+
+      .home-middle {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.2rem;
+        padding: 0;
+      }
+
+      .home-card {
+        width: 100%;
+        max-width: 340px;
+        margin-top: 0;
+      }
+
+      .about-box {
+        width: 100%;
+        max-width: 340px;
+        font-size: 0.95rem;
+      }
+
+      .title-box { margin-bottom: 1.2rem; }
+
+      .translator-grid { grid-template-columns: 1fr; }
+
+      .page-header { padding-left: 3.5rem; flex-wrap: wrap; }
+
+      .category-nav { padding-left: 3.5rem; }
+
+      .signs-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+
+      .sentence-btns { grid-template-columns: 1fr 1fr 1fr; }
     }
   </style>
 </head>
 <body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<script src="hands-data.js"></script>
+<script src="bg.js"></script>
 
 <!-- Hamburger -->
 <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
@@ -621,6 +784,11 @@
     <div class="results-panel">
       <div class="model-status" id="modelStatus">Loading model...</div>
 
+      <div class="mode-switch" role="group" aria-label="Recognition mode">
+        <button class="mode-btn active" id="modeLetters" onclick="setMode('letters')">🔤 Letters A–Z</button>
+        <button class="mode-btn" id="modeNumbers" onclick="setMode('numbers')">🔢 Numbers 1–10</button>
+      </div>
+
       <div class="letter-display">
         <div class="letter-big" id="letterBig">?</div>
         <div class="letter-label" id="letterLabel">Hold a sign in front of the camera</div>
@@ -648,6 +816,7 @@
       <div class="sentence-section">
         <div class="sentence-label">Sentence Builder</div>
         <div class="sentence-text empty" id="sentenceDisplay">Detected letters appear here…</div>
+        <div class="suggestions" id="suggestions"></div>
         <div class="sentence-btns">
           <button class="s-btn" onclick="addSpace()">+ Space</button>
           <button class="s-btn" onclick="backspace()">⌫ Delete</button>
@@ -712,6 +881,65 @@
   </div>
 </div>
 
+<!-- Info button + About panel -->
+<button class="info-btn" onclick="openAbout()" aria-label="About MudraPragyan.AI" title="About MudraPragyan.AI">i</button>
+
+<div class="modal about-modal" id="aboutModal" onclick="if (event.target === this) closeAbout()" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAbout()" aria-label="Close">✕</button>
+    <div class="about-title" id="aboutTitle">About MudraPragyan.AI</div>
+    <div class="about-sub">Bridging Silence. Connecting Words.</div>
+    <div class="about-award">🏆 We secured 4th place</div>
+
+    <div class="about-section">
+      <h3>The project</h3>
+      <p>
+        We are students of <strong>DPS R.K. Puram</strong>, and we built MudraPragyan.AI as our final examination
+        project for our school's <strong>AI Centre &mdash; Batch 1</strong>.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <h3>What it does</h3>
+      <p>
+        We wanted to make it easier for sign language users and people who don't know sign language to
+        talk to each other. MudraPragyan.AI translates American Sign Language (ASL) fingerspelling into text
+        in real time, right in the browser. We use computer vision to track 21 points on your hand through
+        the webcam, and we trained a neural network on tens of thousands of hand samples to recognise which
+        letter you are signing. Letters build up into words and sentences, which can be read aloud. We also
+        made a visual dictionary so anyone can learn common signs.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <h3>How to use it</h3>
+      <ol>
+        <li>Open the <strong>Translator</strong> and allow camera access.</li>
+        <li>Show one hand clearly to the camera and sign a letter.</li>
+        <li>Hold the sign steady until the bar fills &mdash; the letter is added to your sentence.</li>
+        <li>Tap a <strong>word suggestion</strong> to finish words faster, and use Space, Delete or Clear to edit.</li>
+        <li>Press <strong>Speak Sentence</strong> to hear it read aloud.</li>
+        <li>Browse the <strong>Dictionary</strong> to learn signs by category &mdash; tap any sign to enlarge it.</li>
+      </ol>
+      <p style="margin-top:0.6rem; font-size:0.82rem; color:var(--muted);">
+        Tip: good lighting and a plain background give the best results.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <h3>Our team</h3>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-name">Aahana Khanna</div><div class="team-role role-researcher">Researcher</div></div>
+        <div class="team-card"><div class="team-name">Adyansh Singh</div><div class="team-role role-researcher">Researcher</div></div>
+        <div class="team-card"><div class="team-name">Prisha Kashyap</div><div class="team-role role-designer">Designer</div></div>
+        <div class="team-card"><div class="team-name">Priyal Jain</div><div class="team-role role-developer">Developer</div></div>
+        <div class="team-card"><div class="team-name">Shanaya Kapoor</div><div class="team-role role-researcher">Researcher</div></div>
+        <div class="team-card"><div class="team-name">Shaurya Veer Chhabra</div><div class="team-role role-designer">Designer</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
 // NAVIGATION
@@ -754,7 +982,7 @@ const CATEGORIES = [
 
 function imgPath(catId, sign, ext) {
   const fname = sign.toLowerCase().replace(/ /g, '_');
-  return `${catId}/${fname}.${ext || 'jpg'}`;
+  return `images/${catId}/${fname}.${ext || 'jpg'}`;
 }
 
 function tryNextFormat(img, catId, sign) {
@@ -833,18 +1061,50 @@ function closeModalBtn() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// ABOUT PANEL
+// ═══════════════════════════════════════════════════════════════════════════
+function openAbout()  { document.getElementById('aboutModal').classList.add('show'); }
+function closeAbout() { document.getElementById('aboutModal').classList.remove('show'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAbout(); });
+
+// ═══════════════════════════════════════════════════════════════════════════
 // MODEL
 // ═══════════════════════════════════════════════════════════════════════════
 let MODEL = null;
 
+let NUM_MODEL = null;
+let MODE = 'letters';   // 'letters' or 'numbers'
+
+async function loadNumbersModel() {
+  try {
+    const res = await fetch('model/model_weights_numbers.json');
+    if (!res.ok) throw new Error('missing');
+    NUM_MODEL = await res.json();
+  } catch (e) {
+    const btn = document.getElementById('modeNumbers');
+    btn.disabled = true;
+    btn.title = 'Numbers model not found';
+  }
+}
+
+function setMode(mode) {
+  if (mode === 'numbers' && !NUM_MODEL) return;
+  MODE = mode;
+  document.getElementById('modeLetters').classList.toggle('active', mode === 'letters');
+  document.getElementById('modeNumbers').classList.toggle('active', mode === 'numbers');
+  holdFrames = 0; lastLetter = '';
+  jzState = 'idle'; frameHistory.length = 0;
+  updateLetter('?');
+}
+
 async function loadModel() {
+  loadNumbersModel();
   const status = document.getElementById('modelStatus');
   try {
-    const res = await fetch('model_weights.json');
+    const res = await fetch('model/model_weights.json');
     if (!res.ok) throw new Error('Model file not found');
     MODEL = await res.json();
-    status.textContent = '✅ Model ready — ' + MODEL.labels.length + ' signs loaded';
-    status.className = 'model-status ready';
+    status.style.display = 'none';
   } catch(e) {
     status.textContent = '⚠ Model not loaded yet — run Script 2 first';
     status.className = 'model-status error';
@@ -853,8 +1113,9 @@ async function loadModel() {
 
 function relu(x) { return Math.max(0, x); }
 
-function mlpForward(input) {
-  if (!MODEL) return null;
+function mlpForward(input, model = MODEL) {
+  if (!model) return null;
+  const MODEL = model;
 
   // Normalize
   let x = input.map((v, i) => (v - MODEL.scaler_mean[i]) / MODEL.scaler_std[i]);
@@ -1138,7 +1399,21 @@ function onHandResults(results) {
   }
 
   const lm  = results.multiHandLandmarks[0];
-  const vec  = landmarksToVector(lm);
+  const vec  = landmarksToVector(lm, frameAspect(results));
+
+  // Numbers mode: separate model, no letter-specific fixes
+  if (MODE === 'numbers') {
+    const np = mlpForward(vec, NUM_MODEL);
+    if (!np) return;
+    if (debugVisible) {
+      document.getElementById('dbgRaw').textContent = np.letter;
+      document.getElementById('dbgFixed').textContent = np.letter;
+      document.getElementById('dbgConf').textContent = (np.confidence * 100).toFixed(1) + '%';
+    }
+    updateLetter(np.confidence < 0.5 ? '?' : np.letter);
+    return;
+  }
+
   const pred = mlpForward(vec);
   if (!pred) return;
   if (pred.letter === 'space') { updateLetter('?'); return; }
@@ -1169,8 +1444,18 @@ function onHandResults(results) {
   updateLetter(letter);
 }
 
-function landmarksToVector(lm) {
-  const pts   = lm.map(p => [p.x, p.y, p.z]);
+// Width ÷ height of the camera frame. MediaPipe gives x as a fraction of the width and
+// y as a fraction of the height, so on a 16:9 webcam the hand comes out squashed
+// unless x (and z, which uses the same scale as x) is stretched back. The model was
+// trained on square images, where no correction is needed.
+function frameAspect(results) {
+  const img = results.image || document.getElementById('video');
+  const w = img.width || img.videoWidth, h = img.height || img.videoHeight;
+  return w && h ? w / h : 1;
+}
+
+function landmarksToVector(lm, aspect = 1) {
+  const pts   = lm.map(p => [p.x * aspect, p.y, p.z * aspect]);
   const wrist = pts[0];
   const mid9  = pts[9];
   const sc    = Math.max(Math.hypot(mid9[0]-wrist[0], mid9[1]-wrist[1], mid9[2]-wrist[2]), 1e-4);
@@ -1228,6 +1513,30 @@ function renderSentence() {
     el.textContent = 'Detected letters appear here…';
     el.className = 'sentence-text empty';
   }
+  renderSuggestions();
+}
+
+function renderSuggestions() {
+  const box = document.getElementById('suggestions');
+  box.innerHTML = '';
+  if (!window.WordPredictor) return;
+  WordPredictor.suggest(sentence).forEach(word => {
+    const chip = document.createElement('button');
+    chip.className = 'suggest-chip';
+    chip.textContent = word.toUpperCase();
+    chip.onclick = () => acceptSuggestion(word);
+    box.appendChild(chip);
+  });
+}
+
+// Replace the word being signed (or append the next word) and add a space.
+function acceptSuggestion(word) {
+  const typing = sentence.length > 0 && !/\s$/.test(sentence);
+  const base   = typing ? sentence.replace(/\S+$/, '') : sentence;
+  sentence = base + word.toUpperCase() + ' ';
+  WordPredictor.learn(word);
+  holdFrames = 0;
+  renderSentence();
 }
 
 function addSpace()      { sentence += ' '; renderSentence(); }
@@ -1255,6 +1564,7 @@ let testSecs    = 3;
 
 function startAccuracyTest() {
   if (!MODEL) { alert('Model not loaded yet.'); return; }
+  setMode('letters');
   testActive  = true;
   testIndex   = 0;
   testResults = [];
@@ -1321,7 +1631,7 @@ function finishTest() {
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 loadModel();
+renderSuggestions();
 </script>
 </body>
 </html>
-
