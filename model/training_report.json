@@ -1,4 +1,14 @@
 {
-  "numbers_test": 98.8,
-  "numbers_test_mirrored": 98.2
+  "letters_model": {
+    "baseline_old_model_on_signer2": 9.5,
+    "unseen_signer_train1_test2": 89.0,
+    "unseen_signer_train2_test1": 60.7,
+    "final_heldout_signer1": 98.7,
+    "final_heldout_signer2": 100.0,
+    "final_signer2_mirrored": 100.0
+  },
+  "numbers_model": {
+    "numbers_test": 98.8,
+    "numbers_test_mirrored": 98.2
+  }
 }
