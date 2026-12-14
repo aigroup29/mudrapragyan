@@ -1,0 +1,163 @@
+{
+  "model": "/content/project/runs_yolo/detect/weights/best.pt",
+  "mAP50": 0.9947,
+  "mAP50-95": 0.9211,
+  "precision": 0.9844,
+  "recall": 0.9879,
+  "accuracy": 1.0,
+  "per_letter_AP50": {
+    "mean": 0.9947,
+    "median": 1.0,
+    "mode": 1.0
+  },
+  "per_letter_accuracy": {
+    "mean": 1.0,
+    "median": 1.0,
+    "mode": 1.0
+  },
+  "confidence": {
+    "mean": 0.9304,
+    "median": 0.9487,
+    "mode": 0.96
+  },
+  "worst_5_letters": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "most_common_mistakes": [],
+  "letters": {
+    "A": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "B": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "C": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "D": {
+      "AP50": 0.9943,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "E": {
+      "AP50": 0.9515,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "F": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "G": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "H": {
+      "AP50": 0.9944,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "I": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "J": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "K": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "L": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "M": {
+      "AP50": 0.9451,
+      "accuracy": 1.0,
+      "test_images": 31
+    },
+    "N": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 27
+    },
+    "O": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "P": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "Q": {
+      "AP50": 0.9934,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "R": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "S": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "T": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "U": {
+      "AP50": 0.9846,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "V": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "W": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "X": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "Y": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    },
+    "Z": {
+      "AP50": 1.0,
+      "accuracy": 1.0,
+      "test_images": 30
+    }
+  }
+}

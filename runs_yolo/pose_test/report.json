@@ -1,0 +1,8 @@
+{
+  "model": "/content/project/runs_yolo/pose/weights/best.pt",
+  "mAP50": 0.9352,
+  "mAP50-95": 0.7558,
+  "precision": 0.9481,
+  "recall": 0.946,
+  "box_mAP50": 0.989
+}

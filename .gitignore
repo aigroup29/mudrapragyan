@@ -1,0 +1,34 @@
+# Python environment (re-create with: pip install ultralytics)
+.venv-yolo/
+__pycache__/
+
+# Downloaded datasets (too big for GitHub; links are in YOLO_README.md)
+dataset/
+dataset2_download/
+dataset3_download/
+dataset_numbers_download/
+dataset_motion_download/
+dataset_roboflow_download/
+my_webcam_data/
+
+# Generated data (re-create with scripts/7_make_yolo_dataset.py)
+yolo_data/
+yolo_data.zip
+*.zip
+*.cache
+
+# Big landmark CSVs (re-create with scripts 1, 3, 5)
+landmarks.csv
+landmarks_v2.csv
+landmarks_numbers.csv
+
+# YOLO training leftovers: keep only the final models (best.pt / best.onnx)
+runs_yolo/**/last.pt
+runs_yolo/*_quick/
+yolo11*.pt
+yolo26*.pt
+
+# Windows shortcuts / system files
+*.lnk
+Thumbs.db
+desktop.ini
