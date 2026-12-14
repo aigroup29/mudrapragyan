@@ -1093,7 +1093,7 @@ function setMode(mode) {
   document.getElementById('modeLetters').classList.toggle('active', mode === 'letters');
   document.getElementById('modeNumbers').classList.toggle('active', mode === 'numbers');
   holdFrames = 0; lastLetter = '';
-  jzState = 'idle'; frameHistory.length = 0;
+  jzState = 'idle'; frameHistory.length = 0; resetMotion();
   updateLetter('?');
 }
 
@@ -1381,6 +1381,61 @@ function isZShape() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// J MOTION DETECTION (new)
+// J = show I (pinky up), then twist/hook the hand so the pinky swings DOWN
+// relative to the wrist. Tracked on EVERY frame with a hand, even when the letter
+// model is unsure, because the moving frames are exactly the unsure ones.
+// Distances are in "hand sizes" (wrist -> middle knuckle), so it works near or far
+// from the camera. Tested on real videos with scripts/13_test_motion.py.
+// ═══════════════════════════════════════════════════════════════════════════
+// @motion-helper
+const motion = { hist: [], frame: 0, iAt: -999, iRel: 0, iPos: [0, 0], iSize: 1, shown: '', showFor: 0, missing: 0 };
+// @motion-helper
+const MOTION_SETTINGS = { jWindow: 45, jSwing: 1.0, jMove: 0.5, showFrames: 32, maxMissing: 8 };
+
+// @motion-helper
+function resetMotion() {
+  motion.hist = []; motion.iAt = -999; motion.shown = ''; motion.showFor = 0; motion.missing = 0;
+}
+
+// @motion-helper
+function motionHandLost() {
+  // a fast-moving hand can vanish for a few frames: only forget after maxMissing frames
+  motion.missing++;
+  if (motion.showFor > 0) motion.showFor--;
+  if (motion.missing > MOTION_SETTINGS.maxMissing) resetMotion();
+}
+
+// @motion-helper
+function updateJMotion(lm, aspect, pred) {
+  const S = MOTION_SETTINGS;
+  const P = i => [lm[i].x * aspect, lm[i].y];
+  const w = P(0), m = P(9), px = P(20);
+  const size = Math.max(Math.hypot(m[0] - w[0], m[1] - w[1]), 1e-4);
+  const pinkyRel = (px[1] - w[1]) / size;                 // pinky height vs wrist, in hand sizes (+ = below)
+
+  motion.frame++; motion.missing = 0;
+  motion.hist.push({ f: motion.frame, px, pinkyRel });
+  if (motion.hist.length > 75) motion.hist.shift();
+  if (motion.showFor > 0) { motion.showFor--; return motion.shown; }
+
+  const letter = (pred.letter !== 'space' && pred.confidence >= 0.45) ? geometricFix(pred.letter, lm) : '?';
+  if (letter === 'I' && pred.confidence > 0.5) {
+    motion.iAt = motion.frame; motion.iRel = pinkyRel; motion.iPos = px; motion.iSize = size;
+  }
+  if (motion.frame > motion.iAt && motion.frame - motion.iAt <= S.jWindow) {
+    const since = motion.hist.filter(h => h.f > motion.iAt);
+    const swing = Math.max(...since.map(h => h.pinkyRel)) - motion.iRel;
+    const moved = Math.max(...since.map(h => Math.hypot(h.px[0] - motion.iPos[0], h.px[1] - motion.iPos[1]))) / motion.iSize;
+    if (swing > S.jSwing && moved > S.jMove) {
+      motion.shown = 'J'; motion.showFor = S.showFrames; motion.iAt = -999; motion.hist = [];
+      return 'J';
+    }
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // HAND RESULTS HANDLER
 // ═══════════════════════════════════════════════════════════════════════════
 let debugVisible = false;
@@ -1395,6 +1450,7 @@ function onHandResults(results) {
     updateLetter('?');
     if (debugVisible) { document.getElementById('dbgRaw').textContent = '—'; document.getElementById('dbgFixed').textContent = '—'; document.getElementById('dbgConf').textContent = '—'; }
     jzState = 'idle'; frameHistory.length = 0;
+    motionHandLost();
     return;
   }
 
@@ -1416,6 +1472,15 @@ function onHandResults(results) {
 
   const pred = mlpForward(vec);
   if (!pred) return;
+
+  // J motion (new): checked on every frame with a hand, before the confidence filter
+  const jMotion = updateJMotion(lm, frameAspect(results), pred);
+  if (jMotion) {
+    if (debugVisible) document.getElementById('dbgFixed').textContent = jMotion;
+    if (testActive) { testBuffer.push(jMotion); document.getElementById('testLive').textContent = jMotion; }
+    updateLetter(jMotion);
+    return;
+  }
   if (pred.letter === 'space') { updateLetter('?'); return; }
 
   if (debugVisible) {
@@ -1576,7 +1641,7 @@ function startAccuracyTest() {
 
 function runTestLetter() {
   if (testIndex >= TEST_LETTERS.length) { finishTest(); return; }
-  jzState = 'idle'; jzFlicker = 0; frameHistory.length = 0;
+  jzState = 'idle'; jzFlicker = 0; frameHistory.length = 0; resetMotion();
   const target = TEST_LETTERS[testIndex];
   testBuffer = [];
   testSecs   = 3;

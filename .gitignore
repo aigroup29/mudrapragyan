@@ -32,3 +32,6 @@ yolo26*.pt
 *.lnk
 Thumbs.db
 desktop.ini
+
+# Motion test data (re-create with scripts/12_extract_motion_landmarks.py)
+motion_landmarks.json
