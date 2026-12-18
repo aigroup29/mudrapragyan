@@ -186,7 +186,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 2rem;
+      gap: 1.5rem;
     }
 
     .home-card {
@@ -198,7 +198,7 @@
       transition: all 0.3s;
       text-align: center;
       flex-shrink: 0;
-      width: 260px;
+      width: 220px;
     }
     .home-card:hover {
       border-color: var(--teal);
@@ -683,13 +683,13 @@
       aspect-ratio: 16 / 9;
       background: var(--card);
     }
-    #learnVideo {
+    #learnVideo, .stage-video {
       width: 100%; height: 100%; display: block;
       object-fit: cover;
       transform: scaleX(-1);
     }
     /* Mirrored like the video, so dots drawn in camera coordinates land on the hand */
-    #learnCanvas {
+    #learnCanvas, .stage-canvas {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
       transform: scaleX(-1);
@@ -781,13 +781,135 @@
     .howto { font-size: 0.88rem; line-height: 1.6; color: #cbd5e1; }
     .howto b { color: var(--teal); }
 
+    .mode-switch.three { grid-template-columns: repeat(3, 1fr); }
+
+    /* ── TEXT TO SIGN PAGE ── */
+    #textsign, #challenge {
+      display: none;
+      flex-direction: column;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    #textsign.active, #challenge.active { display: flex; }
+
+    .sign-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: radial-gradient(ellipse at 50% 60%, rgba(0,212,200,0.08), transparent 65%), var(--card);
+    }
+    #tsCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ts-now {
+      position: absolute; top: 0.8rem; left: 1.2rem;
+      font-size: 4.5rem; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--teal), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .ts-count { position: absolute; top: 1rem; right: 1.2rem; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .ts-strip {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 0.8rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .ts-strip:empty { display: none; }
+    .ts-chip {
+      min-width: 30px;
+      padding: 0.3rem 0.45rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--white);
+      font: 700 1rem 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ts-chip:hover { border-color: var(--teal); }
+    .ts-chip.done { color: var(--teal); }
+    .ts-chip.active { background: linear-gradient(135deg, var(--teal), var(--blue)); color: #fff; border-color: transparent; transform: translateY(-2px); }
+    .ts-chip.space { min-width: 16px; background: none; border-color: transparent; color: var(--muted); }
+    .ts-chip.skip { opacity: 0.35; cursor: default; }
+    .ts-input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,212,200,0.35);
+      border-radius: 12px;
+      color: var(--white);
+      padding: 0.75rem 0.9rem;
+      font: 600 1.05rem 'Inter', sans-serif;
+      resize: vertical;
+      outline: none;
+    }
+    .ts-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,212,200,0.15); }
+    .ts-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .ts-controls .s-btn { font-size: 1rem; }
+    .s-btn.listening { background: rgba(248,113,113,0.18); border-color: #f87171; }
+    .ts-photo {
+      width: 100%; max-height: 210px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #1a1a2e;
+    }
+
+    /* ── SPELLING CHALLENGE PAGE ── */
+    .word-tiles {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      min-height: 96px;
+    }
+    .word-tiles:empty::before {
+      content: 'Your words will appear here'; align-self: center;
+      color: var(--muted); font-size: 0.9rem; font-style: italic;
+    }
+    .tile {
+      position: relative; overflow: hidden;
+      width: 58px; height: 66px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 2px solid rgba(255,255,255,0.1);
+      font-size: 2rem; font-weight: 800; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .tile.current { border-color: var(--teal); color: var(--white); box-shadow: 0 0 18px rgba(0,212,200,0.35); }
+    .tile.done { border-color: #34d399; background: rgba(52,211,153,0.15); color: #34d399; }
+    .tile-fill {
+      position: absolute; left: 0; bottom: 0; height: 5px; width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+    }
+    .ch-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1rem 0.5rem;
+      text-align: center;
+    }
+    .ch-stat { font-size: 2rem; font-weight: 800; color: var(--white); line-height: 1.2; }
+    .ch-stat.low { color: #f87171; }
+    .ch-toast {
+      position: absolute; top: 40%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3.5rem; font-weight: 800; color: #34d399;
+      text-shadow: 0 0 24px rgba(52,211,153,0.7);
+      opacity: 0; pointer-events: none;
+    }
+    .ch-toast.show { animation: chToast 0.9s ease-out; }
+    @keyframes chToast {
+      0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.8); }
+      20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -110%) scale(1); }
+    }
+    .hint-canvas { width: 100%; height: 170px; display: block; }
+    .ch-final { font-size: 3rem; font-weight: 800; text-align: center; color: var(--teal); line-height: 1.1; }
+
     /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 3px; }
 
     @media (max-width: 768px) {
-      .translator-grid { grid-template-columns: 1fr; }
+      .translator-grid { grid-template-columns: 1fr; align-content: start; }
 
       #home { padding: 2rem 1rem 1rem; }
 
@@ -849,6 +971,8 @@
   <a href="#" onclick="showPage('translator')"><span class="icon">🎥</span> Translator</a>
   <a href="#" onclick="showPage('dictionary')"><span class="icon">📚</span> Dictionary</a>
   <a href="#" onclick="showPage('learning')"><span class="icon">🎓</span> Learning Tool</a>
+  <a href="#" onclick="showPage('textsign')"><span class="icon">💬</span> Text to Sign</a>
+  <a href="#" onclick="showPage('challenge')"><span class="icon">🏆</span> Spelling Challenge</a>
 </nav>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
@@ -888,6 +1012,20 @@
         <div class="card-title">Translator</div>
         <div class="card-desc">Use your webcam to translate ASL signs into text in real time.</div>
         <button class="card-btn">Open Translator</button>
+      </div>
+
+      <div class="home-card" onclick="showPage('textsign')">
+        <div class="card-icon">💬</div>
+        <div class="card-title">Text to Sign</div>
+        <div class="card-desc">Type or say a sentence and watch a hand fingerspell it for you.</div>
+        <button class="card-btn">Open Text to Sign</button>
+      </div>
+
+      <div class="home-card" onclick="showPage('challenge')">
+        <div class="card-icon">🏆</div>
+        <div class="card-title">Spelling Challenge</div>
+        <div class="card-desc">Fingerspell as many words as you can in 60 seconds.</div>
+        <button class="card-btn">Play Challenge</button>
       </div>
     </div>
   </div>
@@ -1082,6 +1220,136 @@
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════ TEXT TO SIGN -->
+<div class="page" id="textsign">
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <div class="page-title">💬 Text to Sign</div>
+  </div>
+
+  <div class="translator-grid">
+    <div class="cam-section learn-cam">
+      <div class="sign-stage" id="tsStage">
+        <canvas id="tsCanvas"></canvas>
+        <div class="ts-now" id="tsNow"></div>
+        <div class="ts-count" id="tsCount"></div>
+      </div>
+      <div class="ts-strip" id="tsStrip"></div>
+      <div class="stage-caption" id="tsCaption">Type or say something, then press <b>Sign it</b>.</div>
+    </div>
+
+    <div class="results-panel">
+      <div class="learn-card">
+        <div class="sentence-label">What should we sign?</div>
+        <textarea class="ts-input" id="tsInput" rows="3" placeholder="Type a word or sentence…">Hello friend</textarea>
+        <div class="learn-actions">
+          <button class="s-btn" id="micBtn" onclick="toggleMic()">🎤 Speak</button>
+          <button class="speak-btn" onclick="signText()">▶ Sign it</button>
+        </div>
+        <div class="feedback-note" id="tsNote"></div>
+      </div>
+
+      <div class="learn-card">
+        <div class="sentence-label">Playback</div>
+        <div class="ts-controls">
+          <button class="s-btn" onclick="tsStep(-1)" title="Previous letter" aria-label="Previous letter">⏮</button>
+          <button class="s-btn" id="tsPlayBtn" onclick="tsTogglePlay()" title="Play / pause" aria-label="Play or pause">▶</button>
+          <button class="s-btn" onclick="tsStep(1)" title="Next letter" aria-label="Next letter">⏭</button>
+          <button class="s-btn" onclick="tsReplay()" title="Replay" aria-label="Replay">🔁</button>
+        </div>
+        <div class="mode-switch three" role="group" aria-label="Speed">
+          <button class="mode-btn" id="tsSpeed-slow" onclick="setTsSpeed('slow')">🐢 Slow</button>
+          <button class="mode-btn active" id="tsSpeed-normal" onclick="setTsSpeed('normal')">Normal</button>
+          <button class="mode-btn" id="tsSpeed-fast" onclick="setTsSpeed('fast')">🐇 Fast</button>
+        </div>
+        <div class="mode-switch" role="group" aria-label="View">
+          <button class="mode-btn active" id="tsViewFacing" onclick="setTsMirror(false)">👀 Facing you</button>
+          <button class="mode-btn" id="tsViewMirror" onclick="setTsMirror(true)">🪞 Mirror (copy me)</button>
+        </div>
+      </div>
+
+      <div class="learn-card" id="tsPhotoCard" style="display:none">
+        <img class="ts-photo" id="tsPhoto" alt="" />
+        <div class="howto" id="tsHowto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ SPELLING CHALLENGE -->
+<div class="page" id="challenge">
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <div class="page-title">🏆 Spelling Challenge</div>
+  </div>
+
+  <div class="translator-grid">
+    <div class="cam-section learn-cam">
+      <div class="learn-stage" id="chStage">
+        <video id="chVideo" class="stage-video" autoplay playsinline muted></video>
+        <canvas id="chCanvas" class="stage-canvas"></canvas>
+        <div class="cam-overlay" id="chOverlay">
+          <div class="cam-icon">🏆</div>
+          <p>Pick a level and press <b>Start</b>. The camera turns on when the game begins.</p>
+        </div>
+        <div class="live-badge" id="chBadge">● LIVE</div>
+        <div class="ch-toast" id="chToast"></div>
+      </div>
+      <div class="word-tiles" id="chTiles"></div>
+      <div class="stage-caption" id="chCaption">Fingerspell each word one letter at a time. Hold each letter until its tile fills up.</div>
+    </div>
+
+    <div class="results-panel">
+      <div class="mode-switch three" role="group" aria-label="Level">
+        <button class="mode-btn active" id="chLevel-easy" onclick="setChLevel('easy')">Easy</button>
+        <button class="mode-btn" id="chLevel-medium" onclick="setChLevel('medium')">Medium</button>
+        <button class="mode-btn" id="chLevel-hard" onclick="setChLevel('hard')">Hard</button>
+      </div>
+
+      <div class="ch-stats">
+        <div><div class="mini-label">Score</div><div class="ch-stat" id="chScore">0</div></div>
+        <div><div class="mini-label">Streak</div><div class="ch-stat" id="chStreak">0</div></div>
+        <div><div class="mini-label">Time</div><div class="ch-stat" id="chTime">60</div></div>
+      </div>
+
+      <button class="start-btn" id="chStartBtn" onclick="startRound()">▶ Start</button>
+
+      <div class="learn-card" id="chPlayCard" style="display:none">
+        <div class="compare-row">
+          <div><div class="mini-label">Sign this</div><div class="compare-letter" id="chTarget">?</div></div>
+          <div class="compare-arrow">→</div>
+          <div><div class="mini-label">We see</div><div class="compare-letter" id="chSeen">?</div></div>
+        </div>
+        <div class="feedback-note" id="chHelp"></div>
+        <div class="learn-actions">
+          <button class="s-btn" onclick="showChHint()">💡 Hint</button>
+          <button class="s-btn" onclick="skipWord()">⏭ Skip word</button>
+        </div>
+      </div>
+
+      <div class="learn-card" id="chHintCard" style="display:none">
+        <canvas class="hint-canvas" id="chHintCanvas"></canvas>
+        <div class="howto" id="chHintText"></div>
+      </div>
+
+      <div class="learn-card" id="chResults" style="display:none">
+        <div class="mini-label" style="text-align:center">Your score</div>
+        <div class="ch-final" id="chFinal">0</div>
+        <div class="show-msg" id="chSummary" style="text-align:center"></div>
+      </div>
+
+      <div class="learn-card">
+        <div class="howto" id="chRules">
+          <b>How to play:</b> a word appears under the camera. Fingerspell it letter by letter, and hold each letter
+          until its tile fills up. Each word scores 10 points per letter, plus a bonus for every word in a row.
+          A hint halves that word's points, and skipping resets your streak.
+        </div>
+        <div class="feedback-note" id="chBest"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal -->
 <div class="modal" id="modal" onclick="closeModal(event)">
   <div class="modal-box">
@@ -1132,6 +1400,8 @@
         <li>Press <strong>Speak Sentence</strong> to hear it read aloud.</li>
         <li>Browse the <strong>Dictionary</strong> to learn signs by category &mdash; tap any sign to enlarge it.</li>
         <li>Use the <strong>Learning Tool</strong> to practise a letter and get tips on how to improve it, or type a letter to see its hand shape drawn on the camera.</li>
+        <li>Use <strong>Text to Sign</strong> to type or say a sentence and watch it fingerspelled, so you can reply to a signer.</li>
+        <li>Play the <strong>Spelling Challenge</strong> to fingerspell as many words as you can in 60 seconds.</li>
       </ol>
       <p style="margin-top:0.6rem; font-size:0.82rem; color:var(--muted);">
         Tip: good lighting and a plain background give the best results.
@@ -1165,6 +1435,8 @@ function showPage(name) {
   closeMenu();
   if (name === 'dictionary') buildDictionary();
   if (name === 'learning') initLearning();
+  if (name === 'textsign') initTextSign(); else pauseTextSign();
+  if (name === 'challenge') initChallenge(); else if (ch.playing) endRound();
 }
 
 function toggleMenu() {
@@ -1408,6 +1680,7 @@ async function startCamera() {
 
     const hands = getHands();
     stopLearnCamera();
+    stopChallengeCamera();
     handsTarget = onHandResults;
     jzState = 'idle'; frameHistory.length = 0; resetMotion();
 
@@ -2085,6 +2358,7 @@ async function startLearnCamera() {
   try {
     const hands = getHands();
     stopTranslatorCamera();
+    stopChallengeCamera();
     handsTarget = onLearnResults;
     jzState = 'idle'; frameHistory.length = 0; resetMotion();
     video.onloadedmetadata = () => {
@@ -2402,31 +2676,638 @@ function drawGuideHand(ctx, w, h, lm, dpr) {
     ctx.beginPath(); ctx.arc(x, y, (tip ? 9 : 6) * dpr * (strong ? 1 : 0.8), 0, Math.PI * 2); ctx.fill();
   }
 
-  // Movement letters: dashed arrow from the moving fingertip (in hand units, camera coordinates)
-  const path = learn.target === 'J' ? { from: 20, pts: [[0, 0], [0, 0.6], [0.08, 0.95], [0.3, 1.12], [0.55, 1.02]] }
-             : learn.target === 'Z' ? { from: 8, pts: [[0, 0], [-0.9, 0], [0, 0.75], [-0.9, 0.75]] }
-             : null;
+  ctx.restore();
+
+  // Movement letters: dashed arrow from the moving fingertip
+  const path = MOTION_PATHS[learn.target];
   if (path) {
     const [bx, by] = P(path.from);
-    const q = path.pts.map(([x, y]) => [bx + x * sx * unit, by + y * unit]);
-    ctx.shadowColor = 'rgba(251,191,36,0.8)';
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 4 * dpr;
-    ctx.setLineDash([10 * dpr, 8 * dpr]);
-    ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
-    q.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const [ex, ey] = q[q.length - 1], [px, py] = q[q.length - 2];
-    const ang = Math.atan2(ey - py, ex - px), s = 16 * dpr;
-    ctx.fillStyle = '#fbbf24';
-    ctx.beginPath();
-    ctx.moveTo(ex, ey);
-    ctx.lineTo(ex - s * Math.cos(ang - 0.45), ey - s * Math.sin(ang - 0.45));
-    ctx.lineTo(ex - s * Math.cos(ang + 0.45), ey - s * Math.sin(ang + 0.45));
-    ctx.closePath(); ctx.fill();
+    drawMotionArrow(ctx, path.pts.map(([x, y]) => [bx + x * sx * unit, by + y * unit]), dpr);
+  }
+}
+
+// ── Shared hand drawing (Learning Tool, Text to Sign, Spelling Challenge) ──
+// J and Z movement, in hand units from the moving fingertip, camera coordinates
+// of a right hand (multiply x by -1 for a left hand / mirror view).
+const MOTION_PATHS = {
+  J: { from: 20, pts: [[0, 0], [0, 0.6], [0.08, 0.95], [0.3, 1.12], [0.55, 1.02]] },
+  Z: { from: 8,  pts: [[0, 0], [-0.9, 0], [0, 0.75], [-0.9, 0.75]] },
+};
+
+function drawMotionArrow(ctx, q, dpr, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(251,191,36,0.8)';
+  ctx.shadowBlur = 10 * dpr;
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 4 * dpr;
+  ctx.lineCap = 'round';
+  ctx.setLineDash([10 * dpr, 8 * dpr]);
+  ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
+  q.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const [ex, ey] = q[q.length - 1], [px, py] = q[q.length - 2];
+  const ang = Math.atan2(ey - py, ex - px), s = 16 * dpr;
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(ex - s * Math.cos(ang - 0.45), ey - s * Math.sin(ang - 0.45));
+  ctx.lineTo(ex - s * Math.cos(ang + 0.45), ey - s * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// Point a fraction f (0..1) of the way along a polyline
+function pathPoint(pts, f) {
+  const seg = [];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    seg.push(d); total += d;
+  }
+  let left = Math.max(0, Math.min(1, f)) * total;
+  for (let i = 1; i < pts.length; i++) {
+    if (left <= seg[i - 1] || i === pts.length - 1) {
+      const k = seg[i - 1] ? Math.min(1, left / seg[i - 1]) : 0;
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+    }
+    left -= seg[i - 1];
+  }
+  return pts[pts.length - 1];
+}
+
+// A letter's reference key points ([x, y] per joint, right hand, camera view)
+function refPoints(letter, flip) {
+  const r = window.ASL_HANDS && ASL_HANDS[letter];
+  if (!r) return null;
+  const s = flip ? -1 : 1;
+  return Array.from({ length: 21 }, (_, i) => [r[2 * i] * s, r[2 * i + 1]]);
+}
+
+// P(i) gives joint i in canvas pixels
+function drawSkeleton(ctx, P, dpr, o = {}) {
+  const lw = (o.lw || 5) * dpr, r = (o.r || 6) * dpr;
+  ctx.save();
+  ctx.lineCap = 'round';
+  if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = 12 * dpr; }
+  ctx.strokeStyle = o.bone || 'rgba(0,212,200,0.9)';
+  ctx.lineWidth = lw;
+  HAND_BONES.forEach(([a, b]) => {
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+  for (let i = 0; i < 21; i++) {
+    const tip = [4, 8, 12, 16, 20].includes(i);
+    const [x, y] = P(i);
+    ctx.fillStyle = tip ? (o.tip || '#a78bfa') : (o.joint || '#00d4c8');
+    ctx.beginPath(); ctx.arc(x, y, tip ? r * 1.4 : r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+}
+
+// Match a canvas's pixel size to its on-screen size; returns {w, h, dpr} (0 if hidden)
+function sizeCanvas(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+  if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
+  return { w, h, dpr };
+}
+
+// A letter's hand shape, centred and scaled to fit the canvas
+function drawFittedLetter(cv, letter, flip) {
+  const { w, h, dpr } = sizeCanvas(cv);
+  if (!w || !h) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  const pts = refPoints(letter, flip);
+  if (!pts) return;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const unit = Math.min(w * 0.8 / (maxX - minX || 1), h * 0.8 / (maxY - minY || 1));
+  const ox = w / 2 - (minX + maxX) / 2 * unit, oy = h / 2 - (minY + maxY) / 2 * unit;
+  drawSkeleton(ctx, i => [ox + pts[i][0] * unit, oy + pts[i][1] * unit], dpr, { lw: 3, r: 3.5, glow: 'rgba(0,212,200,0.8)' });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TEXT TO SIGN
+// Type (or say) a sentence; a hand fingerspells it using the same 21-point
+// shapes as the background animation (hands-data.js), morphing between letters.
+// Double letters get a small sideways bounce; J and Z move along their path.
+// ═══════════════════════════════════════════════════════════════════════════
+const TS_SPEEDS = { slow: 0.6, normal: 1, fast: 1.6 };
+const TS_MORPH = 0.35;   // seconds to change shape (at normal speed)
+const ts = {
+  built: false, seq: [], idx: -1, t: 0, playing: false, speed: 1, mirror: false,
+  pose: null, from: null, raf: 0, last: 0, photoFor: '',
+};
+let recog = null;
+
+function initTextSign() {
+  if (!ts.built) {
+    ts.built = true;
+    ts.pose = refPoints('B');
+    document.getElementById('tsInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); signText(); }
+    });
+    if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
+      const mic = document.getElementById('micBtn');
+      mic.disabled = true; mic.style.opacity = 0.4;
+      mic.title = 'Speech input needs Chrome or Edge';
+    }
+    window.addEventListener('resize', () => { if (ts.raf) drawTs(); });
+  }
+  if (!ts.raf) { ts.last = performance.now(); ts.raf = requestAnimationFrame(tsFrame); }
+}
+
+function pauseTextSign() {
+  if (ts.raf) cancelAnimationFrame(ts.raf);
+  ts.raf = 0; ts.playing = false;
+  if (recog) recog.stop();
+  updateTsControls();
+}
+
+function signText() {
+  const text = document.getElementById('tsInput').value.toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!text) { document.getElementById('tsCaption').textContent = 'Type a word or sentence first.'; return; }
+  ts.seq = [];
+  let prev = '';
+  for (const c of text) {
+    if (/[A-Z]/.test(c)) { ts.seq.push({ ch: c, kind: 'letter', double: c === prev }); prev = c; }
+    else if (c === ' ') { ts.seq.push({ ch: ' ', kind: 'space' }); prev = ''; }
+    else { ts.seq.push({ ch: c, kind: 'skip' }); prev = ''; }
+  }
+  // a pause only makes sense between two words
+  ts.seq.forEach((s, i) => {
+    if (s.kind !== 'space') return;
+    const before = ts.seq.slice(0, i).some(x => x.kind === 'letter');
+    const after = ts.seq.slice(i + 1).some(x => x.kind === 'letter');
+    if (!before || !after) s.kind = 'skip';
+  });
+  const skipped = ts.seq.some(s => s.kind === 'skip');
+  document.getElementById('tsNote').textContent = skipped
+    ? 'Only the letters A–Z are fingerspelled here, so numbers and punctuation are skipped.' : '';
+  if (!ts.seq.some(s => s.kind === 'letter')) {
+    ts.seq = []; renderTsStrip();
+    document.getElementById('tsCaption').textContent = 'Please type at least one letter (A–Z).';
+    return;
+  }
+  renderTsStrip();
+  tsGo(tsFind(0, 1));
+  ts.playing = true;
+  initTextSign();
+  updateTsControls();
+}
+
+// Index of the next playable item from i in direction dir (skips punctuation)
+function tsFind(i, dir) {
+  while (i >= 0 && i < ts.seq.length && ts.seq[i].kind === 'skip') i += dir;
+  return i >= 0 && i < ts.seq.length ? i : -1;
+}
+
+function tsGo(i) {
+  if (i < 0) return;
+  ts.idx = i; ts.t = 0;
+  ts.from = ts.pose.map(p => p.slice());
+  updateTsUI();
+}
+
+function tsDur(item) {
+  if (item.kind === 'skip') return 0;
+  if (item.kind === 'space') return 0.7 / ts.speed;
+  return (MOTION_PATHS[item.ch] ? 1.7 : 1.0) / ts.speed;
+}
+
+function tsFrame(now) {
+  const dt = Math.min(0.1, (now - ts.last) / 1000);
+  ts.last = now;
+  const item = ts.seq[ts.idx];
+  if (item) {
+    if (ts.playing) {
+      ts.t += dt;
+      if (ts.t >= tsDur(item)) {
+        const next = tsFind(ts.idx + 1, 1);
+        if (next >= 0) tsGo(next);
+        else { ts.playing = false; ts.t = tsDur(item); updateTsControls(); updateTsUI(); }
+      }
+    } else {
+      ts.t = Math.min(ts.t + dt, TS_MORPH / ts.speed);   // paused: finish the shape change only
+    }
+  }
+  drawTs();
+  ts.raf = requestAnimationFrame(tsFrame);
+}
+
+function drawTs() {
+  const cv = document.getElementById('tsCanvas');
+  const { w, h, dpr } = sizeCanvas(cv);
+  if (!w || !h) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const item = ts.seq[ts.idx];
+  const target = item && item.kind === 'letter' ? refPoints(item.ch) : null;
+  const morph = TS_MORPH / ts.speed;
+  if (target && ts.from) {
+    const k = Math.min(1, ts.t / morph);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    ts.pose = ts.from.map((p, i) => [p[0] + (target[i][0] - p[0]) * e, p[1] + (target[i][1] - p[1]) * e]);
+  }
+  const pose = ts.pose;
+  const sx = ts.mirror ? -1 : 1;
+  const unit = Math.min(h * 0.27, w * 0.2);
+  let ox = w / 2 - 0.35 * unit * sx, oy = h * 0.8;
+  const dim = !item || item.kind !== 'letter';
+
+  // movement during the hold: J / Z follow their path, double letters bounce sideways
+  let arrow = null;
+  if (item && item.kind === 'letter') {
+    const holdF = Math.max(0, (ts.t - morph) / Math.max(0.01, tsDur(item) - morph - 0.15));
+    const path = MOTION_PATHS[item.ch];
+    if (path) {
+      const [bx, by] = [ox + target[path.from][0] * sx * unit, oy + target[path.from][1] * unit];
+      arrow = path.pts.map(([x, y]) => [bx + x * sx * unit, by + y * unit]);
+      const [mx, my] = pathPoint(path.pts, holdF);
+      ox += mx * sx * unit; oy += my * unit;
+    } else if (item.double) {
+      ox -= Math.sin(Math.min(1, holdF) * Math.PI) * 0.35 * unit * sx;
+    }
+  }
+  if (arrow) drawMotionArrow(ctx, arrow, dpr, 0.55);
+  ctx.save();
+  if (dim) ctx.globalAlpha = 0.45;
+  drawSkeleton(ctx, i => [ox + pose[i][0] * sx * unit, oy + pose[i][1] * unit], dpr,
+               { lw: 7, r: 7, glow: 'rgba(0,212,200,0.9)' });
+  ctx.restore();
+}
+
+function renderTsStrip() {
+  const strip = document.getElementById('tsStrip');
+  strip.innerHTML = '';
+  ts.seq.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'ts-chip' + (s.ch === ' ' ? ' space' : '') + (s.kind === 'skip' ? ' skip' : '');
+    b.textContent = s.ch === ' ' ? '·' : s.ch;
+    if (s.kind !== 'skip') b.onclick = () => { tsGo(i); updateTsControls(); };
+    strip.appendChild(b);
+  });
+}
+
+function updateTsUI() {
+  const item = ts.seq[ts.idx];
+  document.querySelectorAll('#tsStrip .ts-chip').forEach((c, i) => {
+    c.classList.toggle('active', i === ts.idx);
+    c.classList.toggle('done', i < ts.idx);
+  });
+  const letters = ts.seq.filter(s => s.kind === 'letter').length;
+  const nth = ts.seq.slice(0, ts.idx + 1).filter(s => s.kind === 'letter').length;
+  document.getElementById('tsCount').textContent = item ? `Letter ${nth} of ${letters}` : '';
+  document.getElementById('tsNow').textContent = item && item.kind === 'letter' ? item.ch : '';
+  const cap = document.getElementById('tsCaption');
+  if (!item) cap.innerHTML = 'Type or say something, then press <b>Sign it</b>.';
+  else if (item.kind === 'space') cap.textContent = 'A short pause between words.';
+  else cap.innerHTML = `<b>${item.ch}</b>: ${LEARN_GUIDE[item.ch]}` +
+    (item.double ? ' For a double letter, slide your hand a little to the side.' : '');
+
+  // photo of the current letter, from the Dictionary
+  const card = document.getElementById('tsPhotoCard');
+  if (item && item.kind === 'letter') {
+    card.style.display = '';
+    if (ts.photoFor !== item.ch) {
+      ts.photoFor = item.ch;
+      loadLetterPhoto(document.getElementById('tsPhoto'), item.ch);
+      document.getElementById('tsHowto').innerHTML = `<b>Photo of “${item.ch}”</b> from our Dictionary.`;
+    }
+  }
+}
+
+function loadLetterPhoto(img, letter) {
+  const fmts = ['jpg', 'png', 'webp'];
+  let k = 0;
+  img.style.display = '';
+  img.alt = `ASL sign for ${letter}`;
+  img.onerror = () => {
+    k++;
+    if (k < fmts.length) img.src = `images/alphabets/${letter.toLowerCase()}.${fmts[k]}`;
+    else img.style.display = 'none';
+  };
+  img.src = `images/alphabets/${letter.toLowerCase()}.${fmts[0]}`;
+}
+
+function updateTsControls() {
+  document.getElementById('tsPlayBtn').textContent = ts.playing ? '⏸' : '▶';
+}
+
+function tsTogglePlay() {
+  if (!ts.seq.length) { signText(); return; }
+  const atEnd = tsFind(ts.idx + 1, 1) < 0 && ts.t >= tsDur(ts.seq[ts.idx]);
+  if (!ts.playing && atEnd) { tsReplay(); return; }
+  ts.playing = !ts.playing;
+  updateTsControls();
+}
+
+function tsStep(dir) {
+  if (!ts.seq.length) return;
+  const i = tsFind(ts.idx + dir, dir);
+  if (i >= 0) tsGo(i);
+  ts.playing = false;
+  updateTsControls();
+}
+
+function tsReplay() {
+  if (!ts.seq.length) { signText(); return; }
+  tsGo(tsFind(0, 1));
+  ts.playing = true;
+  updateTsControls();
+}
+
+function setTsSpeed(name) {
+  ts.speed = TS_SPEEDS[name];
+  Object.keys(TS_SPEEDS).forEach(n => document.getElementById('tsSpeed-' + n).classList.toggle('active', n === name));
+}
+
+function setTsMirror(on) {
+  ts.mirror = on;
+  document.getElementById('tsViewFacing').classList.toggle('active', !on);
+  document.getElementById('tsViewMirror').classList.toggle('active', on);
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (recog) { recog.stop(); return; }
+  const input = document.getElementById('tsInput');
+  const btn = document.getElementById('micBtn');
+  const note = document.getElementById('tsNote');
+  recog = new SR();
+  recog.lang = 'en-US';
+  recog.interimResults = true;
+  recog.onresult = e => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+    input.value = text;
+  };
+  recog.onerror = e => {
+    note.textContent = e.error === 'not-allowed'
+      ? 'Please allow microphone access to speak your sentence.'
+      : "Sorry, we couldn't hear that. Please try again, or type instead.";
+  };
+  recog.onend = () => {
+    recog = null;
+    btn.textContent = '🎤 Speak'; btn.classList.remove('listening');
+    if (input.value.trim()) signText();
+  };
+  input.value = '';
+  note.textContent = 'Listening… speak now.';
+  btn.textContent = '⏹ Stop'; btn.classList.add('listening');
+  recog.start();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SPELLING CHALLENGE
+// Fingerspell words against the clock. Uses the same recognition as the
+// Learning Tool. Words avoid J and Z, whose movement is hard to detect.
+// ═══════════════════════════════════════════════════════════════════════════
+const CH_WORDS = {
+  easy: 'cat dog sun hat cup red bus box egg fun hot map pen run sit top yes bed big car day eye fan hug ice kid leg man owl pig sky toy van web arm bag bee cow',
+  medium: 'book fish hand love milk moon rain ship star tree blue cake door frog game home kite lamp nose ring sign word bird hello happy apple house water light music smile green bread chair heart plant table train cloud dance mouse',
+  hard: 'school friend family orange purple flower garden window yellow animal banana basket bottle candle castle doctor letter market monkey number pencil rabbit silver spring summer thanks turtle winter answer camera',
+};
+Object.keys(CH_WORDS).forEach(k => { CH_WORDS[k] = CH_WORDS[k].toUpperCase().split(' '); });
+const CH_HOLD = 8;        // frames a letter must be held
+const CH_ROUND = 60;      // seconds per round
+const ch = {
+  camera: null, running: false, level: 'easy', playing: false,
+  word: '', pos: 0, hold: 0, cooldown: 0, score: 0, streak: 0, words: 0, hints: 0,
+  timeLeft: CH_ROUND, timer: null, hinted: false, letterStart: 0, recent: [],
+  seen: [], feats: [], lastLm: null, flash: 0, lastUI: 0,
+};
+
+function initChallenge() {
+  renderChBest();
+  drawChallenge(ch.lastLm);
+}
+
+function chBest(level) { return +(localStorage.getItem('mp_best_' + level) || 0); }
+function renderChBest() {
+  const best = chBest(ch.level);
+  document.getElementById('chBest').textContent = best
+    ? `Your best on ${ch.level}: ${best} points.` : `No best score on ${ch.level} yet. Go for it!`;
+}
+
+function setChLevel(level) {
+  if (ch.playing) return;
+  ch.level = level;
+  ['easy', 'medium', 'hard'].forEach(l => document.getElementById('chLevel-' + l).classList.toggle('active', l === level));
+  renderChBest();
+}
+
+async function startChallengeCamera() {
+  const video = document.getElementById('chVideo');
+  try {
+    const hands = getHands();
+    stopTranslatorCamera();
+    stopLearnCamera();
+    handsTarget = onChallengeResults;
+    jzState = 'idle'; frameHistory.length = 0; resetMotion();
+    video.onloadedmetadata = () => {
+      if (video.videoWidth && video.videoHeight)
+        document.getElementById('chStage').style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    };
+    ch.camera = new Camera(video, {
+      onFrame: async () => { if (handsTarget === onChallengeResults) await hands.send({ image: video }); },
+      width: 1280, height: 720,
+    });
+    await ch.camera.start();
+    ch.running = true;
+    document.getElementById('chOverlay').style.display = 'none';
+    document.getElementById('chBadge').classList.add('show');
+  } catch (e) {
+    alert('Could not access camera: ' + e.message);
+  }
+}
+
+function stopChallengeCamera() {
+  if (!ch.camera) return;
+  if (ch.playing) endRound();
+  stopCameraStream(ch.camera, document.getElementById('chVideo'));
+  ch.camera = null; ch.running = false; ch.lastLm = null;
+  document.getElementById('chOverlay').style.display = '';
+  document.getElementById('chBadge').classList.remove('show');
+  drawChallenge(null);
+}
+
+async function startRound() {
+  if (ch.playing) return;
+  if (!MODEL) { alert('The letter model is still loading. Please try again in a moment.'); return; }
+  if (!ch.running) {
+    document.getElementById('chStartBtn').textContent = 'Starting camera…';
+    await startChallengeCamera();
+    if (!ch.running) { document.getElementById('chStartBtn').textContent = '▶ Start'; return; }
+  }
+  Object.assign(ch, { playing: true, score: 0, streak: 0, words: 0, hints: 0, timeLeft: CH_ROUND, recent: [] });
+  document.getElementById('chStartBtn').style.display = 'none';
+  document.getElementById('chResults').style.display = 'none';
+  document.getElementById('chPlayCard').style.display = '';
+  document.querySelectorAll('[id^="chLevel-"]').forEach(b => { b.disabled = true; });
+  nextWord();
+  ch.timer = setInterval(() => {
+    ch.timeLeft--;
+    if (ch.timeLeft <= 0) endRound();
+    updateChUI(true);
+  }, 1000);
+  updateChUI(true);
+}
+
+function nextWord() {
+  const pool = CH_WORDS[ch.level].filter(w => !ch.recent.includes(w));
+  ch.word = pool[Math.floor(Math.random() * pool.length)];
+  ch.recent.push(ch.word);
+  if (ch.recent.length > 8) ch.recent.shift();
+  ch.pos = 0; ch.hold = 0; ch.cooldown = 4; ch.hinted = false;
+  ch.letterStart = performance.now();
+  document.getElementById('chHintCard').style.display = 'none';
+  renderTiles();
+  updateChUI(true);
+}
+
+function skipWord() {
+  if (!ch.playing || ch.pos >= ch.word.length) return;
+  ch.streak = 0;
+  nextWord();
+}
+
+function showChHint() {
+  if (!ch.playing || ch.pos >= ch.word.length) return;
+  const L = ch.word[ch.pos];
+  ch.hinted = true; ch.hints++;
+  document.getElementById('chHintCard').style.display = '';
+  document.getElementById('chHintText').innerHTML =
+    `<b>“${L}”</b> (as you'd see it in the mirror): ${LEARN_GUIDE[L]}`;
+  drawFittedLetter(document.getElementById('chHintCanvas'), L, true);
+}
+
+function endRound() {
+  clearInterval(ch.timer);
+  ch.playing = false;
+  ch.timeLeft = Math.max(0, ch.timeLeft);
+  const prevBest = chBest(ch.level);
+  if (ch.score > prevBest) localStorage.setItem('mp_best_' + ch.level, ch.score);
+  document.getElementById('chFinal').textContent = ch.score;
+  document.getElementById('chSummary').innerHTML =
+    `You spelled <b>${ch.words}</b> word${ch.words === 1 ? '' : 's'} on <b>${ch.level}</b>.<br>` +
+    (ch.score > prevBest && ch.score > 0 ? '🎉 That\'s a new best score!' :
+     prevBest ? `Your best is ${prevBest}. You can beat it!` : 'Nice effort! Play again to improve.');
+  document.getElementById('chResults').style.display = '';
+  document.getElementById('chPlayCard').style.display = 'none';
+  document.getElementById('chHintCard').style.display = 'none';
+  const btn = document.getElementById('chStartBtn');
+  btn.style.display = ''; btn.textContent = '▶ Play again';
+  document.querySelectorAll('[id^="chLevel-"]').forEach(b => { b.disabled = false; });
+  ch.word = ''; renderTiles();
+  renderChBest();
+  updateChUI(true);
+}
+
+function renderTiles() {
+  const box = document.getElementById('chTiles');
+  box.innerHTML = '';
+  [...ch.word].forEach((L, i) => {
+    const t = document.createElement('div');
+    t.className = 'tile' + (i < ch.pos ? ' done' : i === ch.pos ? ' current' : '');
+    t.innerHTML = `${L}<div class="tile-fill"></div>`;
+    box.appendChild(t);
+  });
+}
+
+function onChallengeResults(results) {
+  if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+    ch.lastLm = null; ch.feats = [];
+    ch.seen.push('?'); if (ch.seen.length > 8) ch.seen.shift();
+    jzState = 'idle'; frameHistory.length = 0;
+    motionHandLost();
+    ch.hold = Math.max(0, ch.hold - 1);
+  } else {
+    const lm = results.multiHandLandmarks[0];
+    const aspect = frameAspect(results);
+    const vec = landmarksToVector(lm, aspect);
+    const letter = classifyForLearning(lm, aspect, vec);
+    ch.lastLm = lm;
+    ch.seen.push(letter); if (ch.seen.length > 8) ch.seen.shift();
+    ch.feats.push(handFeatures(vec)); if (ch.feats.length > 8) ch.feats.shift();
+
+    if (ch.playing && ch.pos < ch.word.length) {
+      if (ch.cooldown > 0) ch.cooldown--;
+      else if (letter === ch.word[ch.pos]) ch.hold++;
+      else if (letter !== '?') ch.hold = Math.max(0, ch.hold - 2);
+      if (ch.hold >= CH_HOLD) acceptLetter();
+    }
+  }
+  const fill = document.querySelector('#chTiles .tile.current .tile-fill');
+  if (fill) fill.style.width = Math.min(100, ch.hold / CH_HOLD * 100) + '%';
+  drawChallenge(ch.lastLm);
+  updateChUI();
+}
+
+function acceptLetter() {
+  ch.pos++; ch.hold = 0;
+  ch.cooldown = 6;          // a short gap, so double letters (BOOK) need a fresh hold
+  ch.flash = 10;
+  ch.letterStart = performance.now();
+  document.getElementById('chHintCard').style.display = 'none';
+  renderTiles();
+  if (ch.pos >= ch.word.length) {
+    ch.words++; ch.streak++;
+    let pts = ch.word.length * 10 + (ch.streak - 1) * 5;
+    if (ch.hinted) pts = Math.round(pts / 2);
+    ch.score += pts;
+    const toast = document.getElementById('chToast');
+    toast.textContent = `+${pts}`;
+    toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show');
+    setTimeout(() => { if (ch.playing) nextWord(); }, 700);
+  }
+  updateChUI(true);
+}
+
+function updateChUI(force) {
+  const now = performance.now();
+  if (!force && now - ch.lastUI < 200) return;
+  ch.lastUI = now;
+  setText('chScore', String(ch.score));
+  setText('chStreak', String(ch.streak));
+  setText('chTime', String(ch.timeLeft));
+  document.getElementById('chTime').classList.toggle('low', ch.playing && ch.timeLeft <= 10);
+
+  const counts = {};
+  ch.seen.forEach(s => { if (s !== '?') counts[s] = (counts[s] || 0) + 1; });
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  setText('chSeen', top && top[1] >= 3 ? top[0] : '?');
+
+  const L = ch.word[ch.pos];
+  setText('chTarget', L || '✓');
+  let help = '';
+  if (ch.playing && L) {
+    if (!ch.lastLm) help = "We can't see your hand. Hold it up in front of the camera.";
+    else if (now - ch.letterStart > 6000 && ch.feats.length) {
+      const tip = assessSign(averageFeatures(ch.feats), L).issues[0];
+      help = `Stuck on “${L}”? ${tip ? tip.msg : LEARN_GUIDE[L]} Or press Hint.`;
+    }
+  }
+  setText('chHelp', help);
+}
+
+function drawChallenge(lm) {
+  const cv = document.getElementById('chCanvas');
+  const { w, h, dpr } = sizeCanvas(cv);
+  if (!w || !h) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  if (!lm) return;
+  const green = ch.flash > 0;
+  if (ch.flash > 0) ch.flash--;
+  const c = green ? '#34d399' : 'rgba(255,255,255,0.85)';
+  drawSkeleton(ctx, i => [lm[i].x * w, lm[i].y * h], dpr,
+               { lw: 3, r: 3.5, bone: c, joint: c, tip: c, glow: green ? 'rgba(52,211,153,0.9)' : null });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
