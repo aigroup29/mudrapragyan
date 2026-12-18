@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="predict.js"></script>
+  <script src="learn-data.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -158,6 +159,7 @@
 
     .about-box {
       width: 700px;
+      max-width: 100%;
       flex-shrink: 0;
       background: rgba(5,5,16,0.7);
       backdrop-filter: blur(10px);
@@ -173,13 +175,18 @@
 
     .home-middle {
       display: flex;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: center;
       gap: 2rem;
       width: 100%;
       max-width: 1400px;
       padding: 0 1rem;
+    }
+    .home-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
     }
 
     .home-card {
@@ -192,7 +199,6 @@
       text-align: center;
       flex-shrink: 0;
       width: 260px;
-      margin-top: -4rem;
     }
     .home-card:hover {
       border-color: var(--teal);
@@ -661,6 +667,120 @@
     .role-designer   { color: #c084fc; }
     .role-developer  { color: #60a5fa; }
 
+    /* ── LEARNING TOOL PAGE ── (reuses the translator's layout and cards) */
+    #learning {
+      display: none;
+      flex-direction: column;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    #learning.active { display: flex; }
+
+    .learn-cam { min-height: 0; align-self: start; }
+    .learn-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--card);
+    }
+    #learnVideo {
+      width: 100%; height: 100%; display: block;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    /* Mirrored like the video, so dots drawn in camera coordinates land on the hand */
+    #learnCanvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      transform: scaleX(-1);
+      pointer-events: none;
+    }
+    .cam-overlay.compact {
+      inset: auto 0 0 0;
+      background: linear-gradient(transparent, rgba(5,5,16,0.9));
+      padding: 1.2rem 1rem 1rem;
+    }
+    .cam-overlay.compact .cam-icon, .cam-overlay.compact p { display: none; }
+    .stage-caption {
+      padding: 0.75rem 1.1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .stage-caption b { color: var(--teal); }
+
+    .learn-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.2rem;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .letter-pick-row { display: flex; gap: 0.6rem; align-items: stretch; }
+    .letter-input {
+      width: 64px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,212,200,0.4);
+      border-radius: 12px;
+      color: var(--white);
+      font: 800 1.9rem 'Inter', sans-serif;
+      text-align: center; text-transform: uppercase;
+      outline: none;
+    }
+    .letter-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,212,200,0.15); }
+    .hand-switch { flex: 1; grid-template-columns: 1fr 1fr; }
+    .hand-switch .mode-btn { font-size: 0.8rem; }
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+    }
+    .lg-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      color: var(--muted);
+      padding: 0.35rem 0;
+      font-size: 0.8rem; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lg-btn:hover { color: var(--white); border-color: var(--teal); }
+    .lg-btn.active { background: linear-gradient(135deg, var(--teal), var(--blue)); color: #fff; border-color: transparent; }
+
+    .compare-row {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; text-align: center;
+    }
+    .mini-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .compare-letter {
+      font-size: 3.6rem; font-weight: 800; line-height: 1.1;
+      background: linear-gradient(135deg, var(--teal), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .compare-arrow { color: var(--muted); font-size: 1.4rem; }
+    .feedback-head { font-size: 0.98rem; font-weight: 700; color: var(--white); line-height: 1.45; }
+    .feedback-head.success { color: #34d399; }
+    .feedback-note { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+    .feedback-note:empty { display: none; }
+    .tips { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+    .tips:empty { display: none; }
+    .tips li {
+      background: rgba(248,113,113,0.07);
+      border: 1px solid rgba(248,113,113,0.28);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem; line-height: 1.45;
+    }
+    .tips li::before { content: '👉 '; }
+    .learn-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .guide-toggle { display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+    .guide-toggle input { accent-color: var(--teal); }
+    .show-msg { font-size: 0.92rem; line-height: 1.6; color: #cbd5e1; }
+    .show-msg b { color: var(--white); }
+    .howto { font-size: 0.88rem; line-height: 1.6; color: #cbd5e1; }
+    .howto b { color: var(--teal); }
+
     /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -680,11 +800,14 @@
         padding: 0;
       }
 
+      .home-cards { flex-direction: column; align-items: center; gap: 1.2rem; width: 100%; }
+
       .home-card {
         width: 100%;
         max-width: 340px;
-        margin-top: 0;
       }
+
+      .letter-grid { grid-template-columns: repeat(7, 1fr); }
 
       .about-box {
         width: 100%;
@@ -725,6 +848,7 @@
   <a href="#" class="active" onclick="showPage('home')"><span class="icon">🏠</span> Home</a>
   <a href="#" onclick="showPage('translator')"><span class="icon">🎥</span> Translator</a>
   <a href="#" onclick="showPage('dictionary')"><span class="icon">📚</span> Dictionary</a>
+  <a href="#" onclick="showPage('learning')"><span class="icon">🎓</span> Learning Tool</a>
 </nav>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
@@ -737,13 +861,6 @@
   </div>
 
   <div class="home-middle">
-    <div class="home-card" onclick="showPage('dictionary')">
-      <div class="card-icon">📚</div>
-      <div class="card-title">Dictionary</div>
-      <div class="card-desc">Browse ASL signs by category — alphabets, numbers, greetings, and more.</div>
-      <button class="card-btn">Open Dictionary</button>
-    </div>
-
     <div class="about-box">
       MudraPragyan.AI is an AI-powered website that translates ASL (American Sign Language) hand gestures
       into text in real time using computer vision and machine learning. The platform helps bridge
@@ -751,11 +868,27 @@
       an accessible and user-friendly interface.
     </div>
 
-    <div class="home-card" onclick="showPage('translator')">
-      <div class="card-icon">🎥</div>
-      <div class="card-title">Translator</div>
-      <div class="card-desc">Use your webcam to translate ASL signs into text in real time.</div>
-      <button class="card-btn">Open Translator</button>
+    <div class="home-cards">
+      <div class="home-card" onclick="showPage('dictionary')">
+        <div class="card-icon">📚</div>
+        <div class="card-title">Dictionary</div>
+        <div class="card-desc">Browse ASL signs by category — alphabets, numbers, greetings, and more.</div>
+        <button class="card-btn">Open Dictionary</button>
+      </div>
+
+      <div class="home-card" onclick="showPage('learning')">
+        <div class="card-icon">🎓</div>
+        <div class="card-title">Learning Tool</div>
+        <div class="card-desc">Practise a letter on camera and get friendly tips to improve your sign.</div>
+        <button class="card-btn">Open Learning Tool</button>
+      </div>
+
+      <div class="home-card" onclick="showPage('translator')">
+        <div class="card-icon">🎥</div>
+        <div class="card-title">Translator</div>
+        <div class="card-desc">Use your webcam to translate ASL signs into text in real time.</div>
+        <button class="card-btn">Open Translator</button>
+      </div>
     </div>
   </div>
 </div>
@@ -871,6 +1004,84 @@
   <div class="dict-content" id="dictContent"></div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════ LEARNING TOOL -->
+<div class="page" id="learning">
+  <div class="page-header">
+    <button class="back-btn" onclick="showPage('home')">← Back</button>
+    <div class="page-title">🎓 Learning Tool</div>
+  </div>
+
+  <div class="translator-grid">
+    <!-- Camera + guide dots -->
+    <div class="cam-section learn-cam">
+      <div class="learn-stage" id="learnStage">
+        <video id="learnVideo" autoplay playsinline muted></video>
+        <canvas id="learnCanvas"></canvas>
+        <div class="cam-overlay" id="learnOverlay">
+          <div class="cam-icon">📷</div>
+          <p>Camera is off</p>
+          <button class="start-btn" id="learnStartBtn" onclick="startLearnCamera()">▶ Start Camera</button>
+        </div>
+        <div class="live-badge" id="learnBadge">● LIVE</div>
+      </div>
+      <div class="stage-caption" id="stageCaption"></div>
+    </div>
+
+    <!-- Controls + feedback -->
+    <div class="results-panel">
+      <div class="mode-switch" role="group" aria-label="Learning mode">
+        <button class="mode-btn active" id="learnModePractice" onclick="setLearnMode('practice')">🎯 Practise a sign</button>
+        <button class="mode-btn" id="learnModeShow" onclick="setLearnMode('show')">🔍 Show me a sign</button>
+      </div>
+
+      <div class="learn-card">
+        <div class="sentence-label" id="pickLabel">Letter you're practising</div>
+        <div class="letter-pick-row">
+          <input class="letter-input" id="learnInput" maxlength="2" autocomplete="off" spellcheck="false"
+                 aria-label="Type a letter" placeholder="A" />
+          <div class="mode-switch hand-switch" role="group" aria-label="Which hand do you sign with?">
+            <button class="mode-btn active" id="handRight" onclick="setLearnHand('right')">✋ Right hand</button>
+            <button class="mode-btn" id="handLeft" onclick="setLearnHand('left')">🤚 Left hand</button>
+          </div>
+        </div>
+        <div class="letter-grid" id="letterGrid"></div>
+      </div>
+
+      <!-- Mode 1: practise a sign and get tips -->
+      <div class="learn-card" id="practiceCard">
+        <div class="compare-row">
+          <div><div class="mini-label">Your letter</div><div class="compare-letter" id="pTarget">A</div></div>
+          <div class="compare-arrow">→</div>
+          <div><div class="mini-label">We see</div><div class="compare-letter" id="pSeen">?</div></div>
+        </div>
+        <div>
+          <div class="hold-bar-label"><span>Hand shape match</span><span id="pScorePct">0%</span></div>
+          <div class="hold-bar-track"><div class="hold-bar-fill" id="pScoreBar"></div></div>
+        </div>
+        <div class="feedback-head" id="pHead"></div>
+        <ul class="tips" id="pTips"></ul>
+        <div class="feedback-note" id="pNote"></div>
+        <div class="learn-actions">
+          <button class="s-btn" onclick="speakLearn()">🔊 Read aloud</button>
+          <button class="s-btn" id="pNext" onclick="nextLearnLetter()">Next letter →</button>
+        </div>
+        <label class="guide-toggle"><input type="checkbox" id="pGuide" onchange="drawLearn(learn.lastLm)" /> Show the guide dots on my hand</label>
+      </div>
+
+      <!-- Mode 2: type a letter, see its key points -->
+      <div class="learn-card" id="showCard" style="display:none">
+        <div class="show-msg" id="showMsg"></div>
+        <button class="speak-btn" id="dictBtn" onclick="openLetterInDictionary()">📚 View in the Dictionary</button>
+        <button class="s-btn" onclick="speakLearn()">🔊 Read aloud</button>
+      </div>
+
+      <div class="learn-card">
+        <div class="howto" id="howto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal -->
 <div class="modal" id="modal" onclick="closeModal(event)">
   <div class="modal-box">
@@ -920,6 +1131,7 @@
         <li>Tap a <strong>word suggestion</strong> to finish words faster, and use Space, Delete or Clear to edit.</li>
         <li>Press <strong>Speak Sentence</strong> to hear it read aloud.</li>
         <li>Browse the <strong>Dictionary</strong> to learn signs by category &mdash; tap any sign to enlarge it.</li>
+        <li>Use the <strong>Learning Tool</strong> to practise a letter and get tips on how to improve it, or type a letter to see its hand shape drawn on the camera.</li>
       </ol>
       <p style="margin-top:0.6rem; font-size:0.82rem; color:var(--muted);">
         Tip: good lighting and a plain background give the best results.
@@ -952,6 +1164,7 @@ function showPage(name) {
   if (link) link.classList.add('active');
   closeMenu();
   if (name === 'dictionary') buildDictionary();
+  if (name === 'learning') initLearning();
 }
 
 function toggleMenu() {
@@ -1161,16 +1374,45 @@ const HOLD_NEEDED = 20;
 const motionBuffer = [];
 const MOTION_FRAMES = 25;
 
+// One MediaPipe Hands instance shared by the Translator and the Learning Tool.
+// Only one camera runs at a time; handsTarget is the page that gets the results.
+let handsInst = null;
+let handsTarget = null;
+function getHands() {
+  if (!handsInst) {
+    handsInst = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+    handsInst.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
+    handsInst.onResults(r => { if (handsTarget) handsTarget(r); });
+  }
+  return handsInst;
+}
+
+function stopCameraStream(cam, video) {
+  try { if (cam && cam.stop) cam.stop(); } catch (e) {}
+  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+  video.srcObject = null;
+}
+
+function stopTranslatorCamera() {
+  if (!mpCamera) return;
+  stopCameraStream(mpCamera, document.getElementById('video'));
+  mpCamera = null;
+  document.getElementById('camOverlay').style.display = '';
+  document.getElementById('liveBadge').classList.remove('show');
+  updateLetter('?');
+}
+
 async function startCamera() {
   try {
     const video = document.getElementById('video');
 
-    const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
-    hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.7, minTrackingConfidence: 0.7 });
-    hands.onResults(onHandResults);
+    const hands = getHands();
+    stopLearnCamera();
+    handsTarget = onHandResults;
+    jzState = 'idle'; frameHistory.length = 0; resetMotion();
 
     mpCamera = new Camera(video, {
-      onFrame: async () => { await hands.send({ image: video }); },
+      onFrame: async () => { if (handsTarget === onHandResults) await hands.send({ image: video }); },
       width: 1280, height: 720,
     });
     await mpCamera.start();
@@ -1443,7 +1685,10 @@ function toggleDebug() {
   debugVisible = !debugVisible;
   document.getElementById('debugPanel').style.display = debugVisible ? 'block' : 'none';
 }
-document.addEventListener('keydown', e => { if (e.key === 'd' || e.key === 'D') toggleDebug(); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;   // typing a letter in the Learning Tool
+  if (e.key === 'd' || e.key === 'D') toggleDebug();
+});
 
 function onHandResults(results) {
   if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
@@ -1690,6 +1935,498 @@ function finishTest() {
 
   document.getElementById('testPhase1').style.display = 'none';
   document.getElementById('testPhase2').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LEARNING TOOL
+// Practise: compares your hand with the range real signers fall in for the
+//   chosen letter (learn-data.js, made by scripts/14_make_learning_stats.py)
+//   and turns the biggest differences into plain-English tips.
+// Show me: draws the letter's 21 key points (hands-data.js) on the camera,
+//   on top of your hand if it is visible, and points to the Dictionary.
+// ═══════════════════════════════════════════════════════════════════════════
+const LEARN_GUIDE = {
+  A: 'Make a fist, with your thumb resting against the side of your index finger.',
+  B: 'Hold your four fingers straight up and together, with your thumb folded across your palm.',
+  C: 'Curve your fingers and thumb into a C shape, as if holding a cup.',
+  D: 'Point your index finger up. Curl your other fingers so their tips touch your thumb, making a circle.',
+  E: 'Bend all your fingertips down to rest on your thumb, which is tucked across your palm.',
+  F: 'Touch your index fingertip to your thumb tip to make a circle, and hold your other three fingers up and apart.',
+  G: 'Point your index finger and thumb out sideways, parallel to each other. Fold your other fingers.',
+  H: 'Point your index and middle fingers out sideways, together. Fold your other fingers.',
+  I: 'Make a fist and raise your pinky straight up.',
+  J: 'Make an I, then trace a J in the air with your pinky: down, then curving toward you.',
+  K: 'Raise your index and middle fingers in a V, with your thumb tip touching the middle of your middle finger.',
+  L: 'Point your index finger up and your thumb out to the side, making an L.',
+  M: 'Tuck your thumb under your first three fingers (index, middle and ring).',
+  N: 'Tuck your thumb under your first two fingers (index and middle).',
+  O: 'Curve all your fingertips to meet your thumb tip, making an O.',
+  P: 'Make a K, then tip your hand forward so your fingers point down.',
+  Q: 'Make a G, then tip your hand so your index finger and thumb point down.',
+  R: 'Cross your middle finger over your index finger, both pointing up.',
+  S: 'Make a fist with your thumb wrapped across the front of your fingers.',
+  T: 'Make a fist with your thumb tucked between your index and middle fingers.',
+  U: 'Hold your index and middle fingers straight up, pressed together.',
+  V: 'Hold your index and middle fingers up and spread apart in a V.',
+  W: 'Hold your index, middle and ring fingers up and spread apart. Your thumb holds down your pinky.',
+  X: 'Raise your index finger and bend it into a hook. Keep your other fingers in a fist.',
+  Y: 'Stick out your thumb and pinky, and fold your three middle fingers down.',
+  Z: 'Point your index finger and draw a Z in the air.',
+};
+const LEARN_MOTION_TIP = {
+  J: 'Now add the movement: keep your pinky up, then swing your hand down and curve it toward you, as if drawing a J.',
+  Z: 'Now add the movement: draw a Z in the air with your index finger: across, diagonally down, then across again.',
+};
+const LEARN_FEATURES = ['curl_index', 'curl_middle', 'curl_ring', 'curl_pinky', 'thumb_out', 'pinch', 'spread', 'hand_up', 'index_up'];
+const FEATURE_FINGERS = {
+  curl_index: ['index'], curl_middle: ['middle'], curl_ring: ['ring'], curl_pinky: ['pinky'],
+  thumb_out: ['thumb'], pinch: ['thumb', 'index'], spread: ['index', 'middle'], index_up: ['index'], hand_up: [],
+};
+const HAND_BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+                    [9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const learn = {
+  built: false, mode: 'practice', target: 'A', hand: 'right',
+  camera: null, running: false, lastLm: null,
+  feats: [], seen: [], flagged: new Set(), success: false,
+  lastUI: 0, speech: '',
+};
+
+function initLearning() {
+  if (!learn.built) {
+    learn.built = true;
+    const grid = document.getElementById('letterGrid');
+    LETTERS.forEach(L => {
+      const b = document.createElement('button');
+      b.className = 'lg-btn'; b.textContent = L; b.dataset.letter = L;
+      b.onclick = () => setLearnTarget(L);
+      grid.appendChild(b);
+    });
+    const input = document.getElementById('learnInput');
+    input.addEventListener('input', () => {
+      const L = (input.value.match(/[a-z]/gi) || []).pop();
+      if (L) setLearnTarget(L.toUpperCase());
+      else input.value = '';
+    });
+    input.addEventListener('focus', () => input.select());
+    window.addEventListener('resize', () => drawLearn(learn.lastLm));
+    setLearnTarget('A');
+    setLearnMode('practice');
+  }
+  drawLearn(learn.lastLm);
+}
+
+function setLearnMode(mode) {
+  learn.mode = mode;
+  document.getElementById('learnModePractice').classList.toggle('active', mode === 'practice');
+  document.getElementById('learnModeShow').classList.toggle('active', mode === 'show');
+  document.getElementById('practiceCard').style.display = mode === 'practice' ? '' : 'none';
+  document.getElementById('showCard').style.display = mode === 'show' ? '' : 'none';
+  document.getElementById('pickLabel').textContent = mode === 'practice'
+    ? "Letter you're practising" : 'Type a letter to see its hand shape';
+  learn.flagged = new Set();
+  updateLearnOverlay();
+  updateLearnUI(true);
+  drawLearn(learn.lastLm);
+  if (mode === 'show') document.getElementById('learnInput').focus();
+}
+
+function setLearnHand(hand) {
+  learn.hand = hand;
+  document.getElementById('handRight').classList.toggle('active', hand === 'right');
+  document.getElementById('handLeft').classList.toggle('active', hand === 'left');
+  drawLearn(learn.lastLm);
+}
+
+function setLearnTarget(L) {
+  learn.target = L;
+  learn.seen = []; learn.success = false; learn.flagged = new Set();
+  jzState = 'idle'; frameHistory.length = 0; resetMotion();
+  document.getElementById('learnInput').value = L;
+  document.querySelectorAll('.lg-btn').forEach(b => b.classList.toggle('active', b.dataset.letter === L));
+  document.getElementById('pTarget').textContent = L;
+  document.getElementById('howto').innerHTML = `<b>How to sign “${L}”:</b> ${LEARN_GUIDE[L]}`;
+  document.getElementById('dictBtn').textContent = `📚 View “${L}” in the Dictionary`;
+  const motionNote = LEARN_MOTION_TIP[L] ? ` “${L}” also has a movement, shown by the dashed arrow.` : '';
+  document.getElementById('showMsg').innerHTML =
+    `Here is the hand shape for <b>“${L}”</b>. The dots show where each joint of your hand should go` +
+    ` (the fingertips are the larger purple dots).${motionNote} Start the camera and the dots will follow your hand,` +
+    ` so you can line your fingers up with them.<br><br>` +
+    `If a photo would help too, you're very welcome to have a look at our <b>Dictionary</b>.` +
+    ` It has a picture of every letter, and we've linked “${L}” for you below.`;
+  updateLearnUI(true);
+  drawLearn(learn.lastLm);
+}
+
+function nextLearnLetter() {
+  setLearnTarget(LETTERS[(LETTERS.indexOf(learn.target) + 1) % LETTERS.length]);
+}
+
+function openLetterInDictionary() {
+  showPage('dictionary');
+  const cat = CATEGORIES.find(c => c.id === 'alphabets');
+  document.getElementById('sec-alphabets').scrollIntoView();
+  openModal(learn.target, cat.id, cat.label);
+}
+
+function speakLearn() {
+  const text = learn.speech.trim();
+  if (!text || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  speechSynthesis.speak(utt);
+}
+
+// ── Camera ──
+async function startLearnCamera() {
+  const video = document.getElementById('learnVideo');
+  try {
+    const hands = getHands();
+    stopTranslatorCamera();
+    handsTarget = onLearnResults;
+    jzState = 'idle'; frameHistory.length = 0; resetMotion();
+    video.onloadedmetadata = () => {
+      if (video.videoWidth && video.videoHeight)
+        document.getElementById('learnStage').style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+      drawLearn(learn.lastLm);
+    };
+    learn.camera = new Camera(video, {
+      onFrame: async () => { if (handsTarget === onLearnResults) await hands.send({ image: video }); },
+      width: 1280, height: 720,
+    });
+    await learn.camera.start();
+    learn.running = true;
+    document.getElementById('learnBadge').classList.add('show');
+    updateLearnOverlay();
+    updateLearnUI(true);
+  } catch (e) {
+    alert('Could not access camera: ' + e.message);
+  }
+}
+
+function stopLearnCamera() {
+  if (!learn.camera) return;
+  stopCameraStream(learn.camera, document.getElementById('learnVideo'));
+  learn.camera = null; learn.running = false; learn.lastLm = null;
+  learn.feats = []; learn.seen = []; learn.flagged = new Set();
+  document.getElementById('learnBadge').classList.remove('show');
+  updateLearnOverlay();
+  updateLearnUI(true);
+  drawLearn(null);
+}
+
+function updateLearnOverlay() {
+  const ov = document.getElementById('learnOverlay');
+  ov.style.display = learn.running ? 'none' : '';
+  // In "Show me" the dots are drawn even without a camera, so the overlay shrinks to a bar
+  ov.classList.toggle('compact', learn.mode === 'show');
+  document.getElementById('learnStartBtn').textContent = learn.mode === 'show'
+    ? '▶ Start camera to try it with your hand' : '▶ Start Camera';
+}
+
+// ── Per-frame work ──
+function onLearnResults(results) {
+  if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+    learn.lastLm = null; learn.feats = [];
+    learn.seen.push('?'); if (learn.seen.length > 12) learn.seen.shift();
+    jzState = 'idle'; frameHistory.length = 0;
+    motionHandLost();
+    drawLearn(null);
+    updateLearnUI();
+    return;
+  }
+  const lm = results.multiHandLandmarks[0];
+  const aspect = frameAspect(results);
+  const vec = landmarksToVector(lm, aspect);
+  learn.lastLm = lm;
+
+  learn.seen.push(classifyForLearning(lm, aspect, vec));
+  if (learn.seen.length > 12) learn.seen.shift();
+  learn.feats.push(handFeatures(vec));
+  if (learn.feats.length > 8) learn.feats.shift();
+
+  updateLearnUI();
+  drawLearn(lm);
+}
+
+// Same steps as the Translator: letter model, geometric fixes, J and Z movement
+function classifyForLearning(lm, aspect, vec) {
+  const pred = mlpForward(vec);
+  if (!pred) return '?';
+  const j = updateJMotion(lm, aspect, pred);
+  if (j) return j;
+  if (pred.letter === 'space' || pred.confidence < 0.45) return '?';
+  return updateJZ(geometricFix(pred.letter, lm), pred.confidence, lm);
+}
+
+// Must match features() in scripts/14_make_learning_stats.py
+function handFeatures(vec) {
+  const p = i => [vec[3 * i], vec[3 * i + 1], vec[3 * i + 2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const len = v => Math.hypot(v[0], v[1], v[2]);
+  const bend = (a, b, c) => {
+    const u = sub(p(b), p(a)), v = sub(p(c), p(b));
+    const cos = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.max(len(u) * len(v), 1e-6);
+    return Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
+  };
+  const curl = (m, q, d, t) => bend(0, m, q) + bend(m, q, d) + bend(q, d, t);
+  const dist = (i, j) => len(sub(p(i), p(j)));
+  const up = (a, b) => {
+    const dx = vec[3 * b] - vec[3 * a], dy = vec[3 * b + 1] - vec[3 * a + 1];
+    return -dy / Math.max(Math.hypot(dx, dy), 1e-6);
+  };
+  return {
+    curl_index: curl(5, 6, 7, 8), curl_middle: curl(9, 10, 11, 12),
+    curl_ring: curl(13, 14, 15, 16), curl_pinky: curl(17, 18, 19, 20),
+    thumb_out: dist(4, 5), pinch: dist(4, 8), spread: dist(8, 12),
+    hand_up: up(0, 9), index_up: up(5, 8),
+  };
+}
+
+function averageFeatures(list) {
+  const avg = {};
+  LEARN_FEATURES.forEach(k => { avg[k] = list.reduce((s, f) => s + f[k], 0) / list.length; });
+  return avg;
+}
+
+// Compare a hand with the letter's normal range; returns a match score and tips
+function assessSign(f, letter) {
+  const S = window.LEARN_STATS && LEARN_STATS.letters[letter];
+  if (!S) return { score: 0, issues: [] };
+  const M = LEARN_STATS.margin;
+  const fingerUp = k => S[k][1] < 80;   // letter's normal shape has this finger mostly straight
+  let total = 0, n = 0;
+  const issues = [];
+  LEARN_FEATURES.forEach(k => {
+    if (k === 'index_up' && !fingerUp('curl_index')) return;                          // direction of a folded finger means nothing
+    if (k === 'spread' && !(fingerUp('curl_index') && fingerUp('curl_middle'))) return;
+    const [lo, , hi] = S[k], v = f[k];
+    const dir = v < lo ? 'low' : v > hi ? 'high' : null;
+    const excess = dir === 'low' ? lo - v : dir === 'high' ? v - hi : 0;
+    n++; total += Math.max(0, 1 - excess / (4 * M[k]));
+    if (excess > M[k]) {
+      const msg = tipFor(k, dir, S);
+      if (msg) issues.push({ key: k, sev: excess / M[k], msg });
+    }
+  });
+  issues.sort((a, b) => b.sev - a.sev);
+  return { score: n ? Math.round(100 * total / n) : 0, issues };
+}
+
+// dir: 'low' = your value is below the normal range, 'high' = above it
+function tipFor(k, dir, S) {
+  const mid = S[k][1];
+  if (k.startsWith('curl_')) {
+    const finger = k === 'curl_pinky' ? 'pinky' : k.slice(5) + ' finger';
+    if (dir === 'high') {   // bent more than it should be
+      if (mid < 60)  return `Straighten your ${finger}.`;
+      if (mid < 140) return `Open your ${finger} a little: it should be gently curved, not folded.`;
+      return null;
+    }
+    if (mid > 140) return `Fold your ${finger} down into your palm.`;
+    if (mid >= 60) return `Curve your ${finger} a little more.`;
+    return null;
+  }
+  switch (k) {
+    case 'thumb_out':
+      return dir === 'high' ? 'Bring your thumb in closer to your hand.' : 'Move your thumb out, away from your fingers.';
+    case 'pinch':
+      if (dir === 'high') return mid < 0.3 ? 'Touch your thumb tip to your index fingertip.' : 'Bring your thumb a little closer to your index finger.';
+      return 'Leave a small gap between your thumb and your index finger.';
+    case 'spread':
+      return dir === 'low' ? 'Spread your index and middle fingers further apart.' : 'Bring your index and middle fingers closer together.';
+    case 'hand_up':
+      if (dir === 'low') return mid > 0.85 ? 'Turn your hand upright, so your fingers point up.' : 'Turn your hand a little more upright.';
+      return mid < 0.5 ? 'Tip your hand forward, so your fingers point down.' : 'Tilt your hand a little to the side.';
+    case 'index_up':
+      if (dir === 'low') return mid > 0.85 ? 'Point your index finger straight up.' : 'Point your index finger a little more upward.';
+      return mid < 0.2 ? 'Point your index finger forward or down, not up.' : 'Angle your index finger out to the side a little.';
+  }
+  return null;
+}
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el.textContent !== text) el.textContent = text;
+}
+
+// Updates the feedback panel (at most ~3 times a second so it doesn't flicker)
+function updateLearnUI(force) {
+  const now = performance.now();
+  if (!force && now - learn.lastUI < 330) return;
+  learn.lastUI = now;
+
+  if (learn.mode === 'show') {
+    const L = learn.target;
+    learn.speech = `Here is the hand shape for ${L}. ${LEARN_GUIDE[L]} ` +
+      `If a photo would help too, you're very welcome to have a look at our Dictionary. It has a picture of every letter.`;
+    document.getElementById('stageCaption').innerHTML = learn.running
+      ? `The <b>teal dots</b> show “${L}”. Move your fingers so they line up with the dots.`
+      : `The <b>teal dots</b> show the hand shape for “${L}”.`;
+    return;
+  }
+
+  const L = learn.target;
+  let head = '', note = '', tips = [], score = 0, seen = '?';
+  learn.success = false;
+
+  if (!learn.running) {
+    head = `Start the camera, then sign “${L}”. We'll give you tips as you go.`;
+  } else if (!learn.lastLm || !learn.feats.length) {
+    head = "We can't see your hand yet. Hold it up in front of the camera, with your palm facing it.";
+  } else {
+    const counts = {};
+    learn.seen.forEach(s => { if (s !== '?') counts[s] = (counts[s] || 0) + 1; });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] >= 4) seen = top[0];
+
+    const a = assessSign(averageFeatures(learn.feats), L);
+    score = a.score;
+    if (seen === L && counts[L] >= 7) {
+      learn.success = true;
+      score = Math.max(score, 100);
+      head = `🎉 Lovely! That's a clear “${L}”. Try the next letter when you're ready.`;
+    } else {
+      const used = new Set();
+      a.issues.forEach(i => {
+        if (tips.length >= 3 || used.has(i.msg)) return;
+        used.add(i.msg); tips.push(i);
+      });
+      if (!tips.length && LEARN_MOTION_TIP[L]) head = LEARN_MOTION_TIP[L];
+      else if (!tips.length) head = 'Your hand shape looks right! Hold it steady, with your palm facing the camera.';
+      else head = score >= 70 ? 'Nearly there! Try this:' : 'Good start! A few small changes will help:';
+      if (seen !== '?' && seen !== L) note = `Right now it looks a little like “${seen}” to us.`;
+    }
+  }
+
+  learn.flagged = new Set(tips.flatMap(t => FEATURE_FINGERS[t.key]));
+  setText('pSeen', seen);
+  setText('pHead', head);
+  setText('pNote', note);
+  setText('pScorePct', score + '%');
+  document.getElementById('pScoreBar').style.width = score + '%';
+  document.getElementById('pHead').classList.toggle('success', learn.success);
+  document.getElementById('pNext').style.visibility = learn.success ? 'visible' : 'hidden';
+  const tipsHtml = tips.map(t => `<li>${t.msg}</li>`).join('');
+  const tipsEl = document.getElementById('pTips');
+  if (tipsEl.innerHTML !== tipsHtml) tipsEl.innerHTML = tipsHtml;
+  learn.speech = [head, ...tips.map(t => t.msg), note].join(' ');
+  document.getElementById('stageCaption').innerHTML = learn.running
+    ? (tips.length ? 'Fingers in <b style="color:#f87171">red</b> need a small change.' : 'Your hand is tracked in white.')
+    : `Pick a letter, start the camera and sign it.`;
+}
+
+// ── Drawing (canvas is mirrored like the video, so we draw in camera coordinates) ──
+function drawLearn(lm) {
+  const cv = document.getElementById('learnCanvas');
+  const stage = document.getElementById('learnStage');
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.round(stage.clientWidth * dpr), h = Math.round(stage.clientHeight * dpr);
+  if (!w || !h) return;                       // page hidden
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const guide = learn.mode === 'show' || document.getElementById('pGuide').checked;
+  if (guide) drawGuideHand(ctx, w, h, lm, dpr);
+  if (lm) drawUserHand(ctx, w, h, lm, dpr);
+}
+
+function fingerOfBone(a, b) {
+  if (b - a === 4 || (a === 0 && b !== 1)) return null;    // palm
+  return b <= 4 ? 'thumb' : b <= 8 ? 'index' : b <= 12 ? 'middle' : b <= 16 ? 'ring' : 'pinky';
+}
+
+function drawUserHand(ctx, w, h, lm, dpr) {
+  const P = i => [lm[i].x * w, lm[i].y * h];
+  const practice = learn.mode === 'practice';
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 3 * dpr;
+  HAND_BONES.forEach(([a, b]) => {
+    const finger = fingerOfBone(a, b);
+    ctx.strokeStyle = practice && learn.success ? '#34d399'
+      : practice && finger && learn.flagged.has(finger) ? '#f87171'
+      : 'rgba(255,255,255,0.8)';
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 21; i++) {
+    const [x, y] = P(i);
+    ctx.beginPath(); ctx.arc(x, y, 3.5 * dpr, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// The letter's 21 key points: on your wrist and at your hand's size if the camera
+// sees a hand, otherwise centred. The reference is a right hand; flip for left.
+function drawGuideHand(ctx, w, h, lm, dpr) {
+  const ref = window.ASL_HANDS && ASL_HANDS[learn.target];
+  if (!ref) return;
+  const sx = learn.hand === 'left' ? -1 : 1;
+  const pts = [];
+  for (let i = 0; i < 21; i++) pts.push([ref[2 * i] * sx, ref[2 * i + 1]]);
+
+  let ox, oy, unit;
+  if (lm) {
+    const handPx = Math.hypot((lm[9].x - lm[0].x) * w, (lm[9].y - lm[0].y) * h);
+    unit = handPx / (Math.hypot(pts[9][0], pts[9][1]) || 1);
+    ox = lm[0].x * w; oy = lm[0].y * h;
+  } else {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    unit = Math.min(w * 0.55 / (maxX - minX || 1), h * 0.6 / (maxY - minY || 1));
+    ox = w / 2 - (minX + maxX) / 2 * unit;
+    oy = h * 0.44 - (minY + maxY) / 2 * unit;
+  }
+  const P = i => [ox + pts[i][0] * unit, oy + pts[i][1] * unit];
+  const strong = !lm;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(0,212,200,0.9)';
+  ctx.shadowBlur = 12 * dpr;
+  ctx.strokeStyle = strong ? 'rgba(0,212,200,0.9)' : 'rgba(0,212,200,0.6)';
+  ctx.lineWidth = (strong ? 6 : 5) * dpr;
+  HAND_BONES.forEach(([a, b]) => {
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+  for (let i = 0; i < 21; i++) {
+    const tip = [4, 8, 12, 16, 20].includes(i);
+    const [x, y] = P(i);
+    ctx.fillStyle = tip ? '#a78bfa' : '#00d4c8';
+    ctx.beginPath(); ctx.arc(x, y, (tip ? 9 : 6) * dpr * (strong ? 1 : 0.8), 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Movement letters: dashed arrow from the moving fingertip (in hand units, camera coordinates)
+  const path = learn.target === 'J' ? { from: 20, pts: [[0, 0], [0, 0.6], [0.08, 0.95], [0.3, 1.12], [0.55, 1.02]] }
+             : learn.target === 'Z' ? { from: 8, pts: [[0, 0], [-0.9, 0], [0, 0.75], [-0.9, 0.75]] }
+             : null;
+  if (path) {
+    const [bx, by] = P(path.from);
+    const q = path.pts.map(([x, y]) => [bx + x * sx * unit, by + y * unit]);
+    ctx.shadowColor = 'rgba(251,191,36,0.8)';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 4 * dpr;
+    ctx.setLineDash([10 * dpr, 8 * dpr]);
+    ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]);
+    q.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const [ex, ey] = q[q.length - 1], [px, py] = q[q.length - 2];
+    const ang = Math.atan2(ey - py, ex - px), s = 16 * dpr;
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - s * Math.cos(ang - 0.45), ey - s * Math.sin(ang - 0.45));
+    ctx.lineTo(ex - s * Math.cos(ang + 0.45), ey - s * Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
